@@ -32,12 +32,49 @@ export const EXPORT_CSV_HEADERS = [
   'itemsBreakdown',
 ] as const;
 
-/** Stub for TDD red baseline: escapes one CSV cell per RFC 4180. */
-export function escapeCsvCell(_value: string | number | null | undefined): string {
-  return '';
+/**
+ * Escapes one cell value according to RFC 4180:
+ * wraps fields containing commas, double quotes, CR, or LF in double quotes
+ * and doubles any embedded quote characters.
+ */
+export function escapeCsvCell(value: string | number | null | undefined): string {
+  if (value === null || value === undefined) {
+    return '';
+  }
+  const str = String(value);
+  if (/[",\r\n]/.test(str)) {
+    return `"${str.replace(/"/g, '""')}"`;
+  }
+  return str;
 }
 
-/** Stub for TDD red baseline: serializes export rows to RFC 4180 CSV. */
-export function buildExpenseReportCsv(_rows: ExportExpenseRow[]): string {
-  return '';
+/**
+ * Serializes expense report rows into RFC 4180 CSV with a standardized header row.
+ * When `rows` is empty, returns the header row only (AC-96).
+ */
+export function buildExpenseReportCsv(rows: ExportExpenseRow[]): string {
+  const headerLine = EXPORT_CSV_HEADERS.join(',');
+  if (rows.length === 0) {
+    return `${headerLine}\n`;
+  }
+
+  const bodyLines = rows.map((row) =>
+    [
+      row.requestNumber,
+      row.title,
+      row.status,
+      row.requesterName,
+      row.requesterDepartment,
+      row.submittedAt ?? '',
+      row.decidedAt ?? '',
+      row.reviewerName ?? '',
+      row.itemCount,
+      row.totalAmount,
+      row.itemsSummary,
+    ]
+      .map(escapeCsvCell)
+      .join(',')
+  );
+
+  return `${[headerLine, ...bodyLines].join('\n')}\n`;
 }
