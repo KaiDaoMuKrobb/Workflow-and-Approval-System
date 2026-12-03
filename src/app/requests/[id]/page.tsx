@@ -242,6 +242,10 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
               <h2 className="border-b border-slate-200 px-6 py-3 text-sm font-semibold text-slate-700">
                 Line items
               </h2>
+              {/* AC-105. The section clips what overflows it, so without a
+                  scrolling wrapper the Amount column is cut off and unreachable
+                  at 375px rather than merely out of reach. */}
+              <div className="overflow-x-auto">
               <table className="min-w-full divide-y divide-slate-200 text-sm">
                 <thead className="bg-slate-50">
                   <tr>
@@ -269,6 +273,7 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
                   </tr>
                 </tfoot>
               </table>
+              </div>
             </section>
 
             <ReviewDecisionPanel

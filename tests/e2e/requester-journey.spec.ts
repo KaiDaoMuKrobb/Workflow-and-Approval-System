@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
+import { demoPassword } from './credentials';
 
-const DEMO_PASSWORD = process.env.DEMO_USER_PASSWORD || 'Password123!';
+const DEMO_PASSWORD = demoPassword();
 
 test.describe('E2E-01: Requester Expense Claim Creation & Submission Journey', () => {
   test('Alice logs in, creates a 2-item expense claim, and submits it to Carol', async ({ page }) => {

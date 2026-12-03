@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import LoadingSkeleton from '@/components/LoadingSkeleton';
 import {
   BarChart3,
   TrendingUp,
@@ -205,6 +206,25 @@ export default function ReportsPage() {
             <ChevronLeft className="w-4 h-4" />
             Back to My Requests
           </Link>
+        </div>
+      </main>
+    );
+  }
+
+  // AC-104. Until the first answer arrives there is nothing to report on, and
+  // the panels below would otherwise render "No approved department claims
+  // found", telling a reviewer the company spent nothing while the request is
+  // still in flight. A refresh keeps the figures on screen instead, because by
+  // then there is something true to show.
+  if (loading && !data) {
+    return (
+      <main className="min-h-screen bg-slate-50 p-6">
+        <div className="mx-auto max-w-7xl space-y-6">
+          <LoadingSkeleton rows={2} label="Loading department analytics" testId="reports-loading" />
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <LoadingSkeleton rows={4} label="Loading spend by department" testId="reports-loading-department" />
+            <LoadingSkeleton rows={4} label="Loading spend by category" testId="reports-loading-category" />
+          </div>
         </div>
       </main>
     );
