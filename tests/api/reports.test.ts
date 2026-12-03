@@ -212,6 +212,9 @@ describe('Feature F-08: Department Expense Summaries & Analytics (FR-09)', () =>
 
   afterAll(async () => {
     if (testRequestIds.length > 0) {
+      await prisma.approvalHistory.deleteMany({
+        where: { requestId: { in: testRequestIds } },
+      });
       await prisma.expenseItem.deleteMany({
         where: { requestId: { in: testRequestIds } },
       });
@@ -219,6 +222,18 @@ describe('Feature F-08: Department Expense Summaries & Analytics (FR-09)', () =>
         where: { id: { in: testRequestIds } },
       });
     }
+    await prisma.user.deleteMany({
+      where: {
+        email: {
+          in: [
+            'alice.reports@test.com',
+            'bob.reports@test.com',
+            'carol.reports@test.com',
+          ],
+        },
+      },
+    });
+    await prisma.$disconnect();
   });
 
   it('TEST-80 / AC-80: unauthenticated request returns HTTP 401 UNAUTHENTICATED', async () => {
