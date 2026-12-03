@@ -66,8 +66,13 @@ export default function ErrorBoundary({
           >
             Try Again
           </button>
+          {/* Section 2.1 item 3 asks for a way back to the dashboard. "/" is the
+              signed-out landing page, so a signed-in user sent there has to find
+              their way back in. /requests is the screen both roles land on, and
+              it redirects to the login page when the session has expired, which
+              is the other reason a page here may have failed. */}
           <Link
-            href="/"
+            href="/requests"
             className="inline-flex items-center justify-center rounded-xl bg-slate-100 px-5 py-2.5 text-sm font-semibold text-slate-800 transition hover:bg-slate-200"
           >
             Return Home

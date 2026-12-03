@@ -36,7 +36,11 @@ describe('Feature F-10: Global error boundary (AC-103)', () => {
 
     expect(screen.getByRole('alert')).toBeDefined();
     expect(screen.getByRole('button', { name: /try again/i })).toBeDefined();
-    expect(screen.getByRole('link', { name: /return home/i })).toBeDefined();
+    // Section 2.1 item 3 asks for a way back to the dashboard, so the target
+    // is asserted and not only the presence of a link. `/` is the signed-out
+    // landing page and leaves a signed-in user outside the application.
+    const back = screen.getByRole('link', { name: /return home/i });
+    expect(back.getAttribute('href')).toBe('/requests');
   });
 
   it('TEST-103b / AC-103: pressing Try Again calls reset, so the segment is re-rendered', () => {
