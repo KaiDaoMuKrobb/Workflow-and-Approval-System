@@ -46,7 +46,10 @@ export default function ReviewerQueue({ requests }: { requests: QueueRequest[] }
   return (
     <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
       <table className="min-w-full divide-y divide-slate-200 text-sm">
-        <thead className="bg-slate-50">
+        {/* F-10 section 2.1 item 5. The header stays put while a long queue is
+            scrolled, so the column a figure belongs to is still readable at the
+            bottom of the table. */}
+        <thead className="sticky top-0 z-10 bg-slate-50">
           <tr>
             <th scope="col" className="px-4 py-3 text-left font-semibold text-slate-600">Request</th>
             <th scope="col" className="px-4 py-3 text-left font-semibold text-slate-600">Title</th>
