@@ -245,6 +245,11 @@ step 4 answers 403 `FORBIDDEN` to everyone else under `BR-05`. The cause is clos
 the remainder. No route, guard or component is modified, which is why the two refusals below have to
 stay verified rather than change.
 
+The statuses below record the behaviour of the correction, proven by its suite. They do not say that
+`TD-05` is closed. Closing it also requires the correction to be run against the deployed rows and
+both claims to be carried to a terminal status through the ordinary review endpoint, which are items
+4 and 5 of the contract's definition of done. That run is recorded here when it happens.
+
 | AC | Test ID | Level | Target Verification Method | Status |
 | :--- | :--- | :--- | :--- | :--- |
 | `AC-110` Both refusals hold and leave no side effect | `TEST-TD05-01`, `TEST-TD05-02` | API | `tests/api/orphaned-claim-reassignment.test.ts` | `verified` |
@@ -296,7 +301,7 @@ This register records every agreed scope modification, technical architectural d
 | 24 Nov 2026 | `DEC-02 v2.0` | Invariant Fix | **Refusal of Self-Assignment at Submission:** Submission with requester as assigned reviewer is refused with HTTP 400 `SELF_ASSIGNMENT`. Resolves Lab 6 UAT finding K-2 (orphan claim lock). | Approved by Course TA, Issue #39, PR #40, #42, #44 |
 | 26 Nov 2026 | `DEF-01` | Controlled Defect | **Controlled Boundary Enforcement:** Line item amounts capped at 100,000.00 THB maximum boundary. Tested and proven via `TEST-11b`. | PR #38 |
 | 27 Nov 2026 | `DEC-08` | Scope Revision | **BR-09 Dual Control Approval Threshold Calibration:** Calibrated high-value approval threshold to strictly `> 50,000.00 THB` (initial 10,000.00 THB was a Sprint 1 placeholder example). Ordinary operating expenditures (routine domestic travel, departmental supplies) routinely reach 10,000.00 to 50,000.00 THB; requiring dual executive approval for standard expenses creates an operational bottleneck without risk justification. Setting the threshold at `> 50,000.00 THB` enforces dual control for material non-routine expenditures while claims `<= 50,000.00 THB` complete review in a single stage. Status enum confirmed as `PENDING_SECOND_APPROVAL`. | Team Consultation, `docs/sprints/sprint-2/F-06-second-approval.md` |
-| 01 Dec 2026 | `TD-05` | Defect Correction | **Orphaned Claim Reassignment:** Claims whose entitled reviewer slot is empty or holds their own requester are refused by every caller, because `BR-01` answers the owner and `BR-05` answers everyone else. Corrected by `scripts/reassign-orphaned-claims.ts`, a maintenance command that reassigns the slot for the claim's stage to an eligible reviewer and appends a `REASSIGN` row to `ApprovalHistory` so the correction is recorded rather than applied silently. No route, guard or component is modified: `DEC-02 v2.0` already closed the cause, and the two refusals remain verified by `TEST-TD05-01` and `TEST-TD05-02`. A Prisma migration was rejected as the wrong tool, since a row correction written as schema would run against every fresh database. | Issue #62, `docs/sprints/sprint-3/TD-05-orphaned-claims.md` |
+| 01 Dec 2026 | `TD-05` | Defect Correction | **Orphaned Claim Reassignment:** Claims whose entitled reviewer slot is empty or holds their own requester are refused by every caller, because `BR-01` answers the owner and `BR-05` answers everyone else. Corrected by `scripts/reassign-orphaned-claims.ts`, a maintenance command that reassigns the slot for the claim's stage to an eligible reviewer and appends a `REASSIGN` row to `ApprovalHistory` so the correction is recorded rather than applied silently. No route, guard or component is modified: `DEC-02 v2.0` already closed the cause, and the two refusals remain verified by `TEST-TD05-01` and `TEST-TD05-02`. A Prisma migration was rejected as the wrong tool, since a row correction written as schema would run against every fresh database. The correction is specified and proven by `TEST-TD05-01` to `TEST-TD05-10`; applying it to the deployed rows is a separate recorded step. | Issue #62, `docs/sprints/sprint-3/TD-05-orphaned-claims.md` |
 
 ---
 
