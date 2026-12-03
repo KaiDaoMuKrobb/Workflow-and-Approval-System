@@ -242,7 +242,7 @@ and its tests were written against.
 | `AC-103` A render failure offers recovery rather than a blank screen | `TEST-103` .. `TEST-103d` | UI | `tests/unit/error-boundary.test.tsx` | `verified` |
 | `AC-104` Empty and loading states are distinct and announced | `TEST-104a` .. `TEST-104e`, carried by `TEST-28`, `TEST-28b` | UI | `tests/unit/loading-skeleton.test.tsx`, `tests/unit/reports-loading.test.tsx`, `tests/unit/dashboard-empty.test.tsx` | `verified` |
 | `AC-105` No horizontal overflow at 375px, 768px and 1280px | `TEST-105` | E2E / Manual UI | `tests/e2e/viewport-audit.spec.ts`, screenshots filed in `docs/evidence/ac-105/` | `verified` |
-| `AC-106` The full regression suite runs green | `TEST-106` | Suite | `npm test`, 141/141 across 21 files, and on every pull request in CI | `verified` |
+| `AC-106` The full regression suite runs green | `TEST-106` | Suite | `npm test`, 151/151 across 23 files, and on every pull request in CI | `verified` |
 
 Section 2.1 item 6 of the contract is not an acceptance criterion but a pipeline requirement: the
 Playwright journeys in `tests/e2e/` now run on every pull request from `.github/workflows/ci-docker.yml`,
