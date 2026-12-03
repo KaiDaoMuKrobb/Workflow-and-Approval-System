@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import LoadingSkeleton from '@/components/LoadingSkeleton';
 import {
   Plus,
   FileText,
@@ -186,11 +187,13 @@ export default function RequestsPage() {
   };
 
   if (loading) {
+    // AC-104. A skeleton in the shape of the claim rows, rather than a spinner
+    // that says nothing about what is coming and then shifts the page when it
+    // arrives.
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600 mx-auto mb-3"></div>
-          <p className="text-sm text-slate-500 font-medium">Loading claims dashboard...</p>
+      <div className="min-h-screen bg-slate-50 p-6">
+        <div className="mx-auto max-w-5xl">
+          <LoadingSkeleton rows={5} label="Loading your claims" />
         </div>
       </div>
     );

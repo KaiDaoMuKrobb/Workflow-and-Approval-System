@@ -18,6 +18,7 @@ import {
   BarChart3,
 } from 'lucide-react';
 import ReviewerQueue, { QueueRequest } from '@/components/ReviewerQueue';
+import LoadingSkeleton from '@/components/LoadingSkeleton';
 
 interface SessionUser {
   id: string;
@@ -303,15 +304,7 @@ export default function DashboardPage() {
           )}
         </div>
 
-        {loading && (
-          <div
-            role="status"
-            className="flex items-center gap-3 rounded-lg border border-slate-200 bg-white px-6 py-12 text-slate-500"
-          >
-            <RefreshCw className="h-5 w-5 animate-spin" aria-hidden="true" />
-            Loading the review queue…
-          </div>
-        )}
+        {loading && <LoadingSkeleton rows={4} label="Loading the review queue" />}
 
         {!loading && error && (
           <div
