@@ -16,8 +16,15 @@
 | NFR | `NFR-01` | Passwords hashed using bcrypt with salt rounds >= 10 |
 | NFR | `NFR-02` | Unauthenticated requests receive HTTP 401 with zero entity leakage |
 | NFR | `NFR-03` | Core API query latency responds within 500 ms on seeded dataset |
-| NFR | `NFR-04` | Concurrency and duplicate-submit prevention across state transitions |
-| NFR | `NFR-05` | Responsive layout and accessible contrast across 3 screen widths (375px, 768px, 1280px) |
+| NFR | `NFR-04` | Responsive layout across 3 screen widths (375px, 768px, 1280px) |
+| BR | `BR-02` | A terminal claim is immutable, so one claim carries exactly one decision |
+
+> Version 1.0 of this contract numbered concurrency and duplicate-submit prevention `NFR-04` and the
+> responsive layout `NFR-05`. `docs/features.md` and `docs/traceability.md` both map `NFR-04` to the
+> responsive layout and `NFR-05` to the `F-08` analytics latency target, and `NFR-05` is already
+> `verified` under that meaning. The table above follows them. Duplicate-submit and concurrency
+> prevention keep their acceptance criteria and their tests; what they lose is an identifier that was
+> only ever used here. The rule they protect is `BR-02`.
 
 ---
 
@@ -91,12 +98,29 @@
 | Test ID | AC | Level | Description | Expected Outcome |
 | :--- | :--- | :--- | :--- | :--- |
 | **`TEST-100`** | `AC-100` | UI | Submit button debounce on double click | Only 1 request sent; button disabled |
-| **`TEST-101`** | `AC-101` | UI | Decision buttons debounce during review | Buttons disabled on click |
-| **`TEST-102`** | `AC-102` | API | Concurrent decision collision check | Second request returns 400 or 409 |
-| **`TEST-103`** | `AC-103` | UI | Error boundary recovery fallback render | Error UI displays gracefully |
-| **`TEST-104`** | `AC-104` | UI | Empty state component render test | Empty message and icon rendered |
-| **`TEST-105`** | `AC-105` | E2E | Viewport rendering across 3 breakpoints | Visual elements fit within viewport |
+| **`TEST-100b`** | `AC-100` | UI | Submit stays disabled while the create is in flight | Both form buttons disabled before the answer |
+| **`TEST-100c`** | `AC-100` | UI | A click the form itself refuses | Nothing dispatched, button still usable |
+| **`TEST-101`** | `AC-101` | UI | Decision buttons debounce during review | Only 1 request sent |
+| **`TEST-101b`** | `AC-101` | UI | Every decision control locks together | Approve, Reject and the comment box all disabled |
+| **`TEST-101c`** | `AC-101` | UI | A decision refused for a missing reason | Nothing dispatched, controls still usable |
+| **`TEST-102`** | `AC-102` | API | Concurrent decision collision check | One 200, one 400 or 409, one history row |
+| **`TEST-102b`** | `AC-102` | API | A decision after the claim is terminal | Refused, nothing written |
+| **`TEST-102c`** | `AC-102` | API | Concurrent decisions on different claims | Both succeed |
+| **`TEST-103`** | `AC-103` | UI | Error boundary recovery fallback render | Alert and recovery controls rendered |
+| **`TEST-103b`** | `AC-103` | UI | Try Again calls reset | The segment is re-rendered |
+| **`TEST-103c`** | `AC-103` | UI | The raw exception text is withheld | Only the digest is shown |
+| **`TEST-103d`** | `AC-103` | UI | An error carrying no digest | Recovery control still rendered |
+| **`TEST-104a`** | `AC-104` | UI | Loading placeholder announced as a status | Status role with a readable label |
+| **`TEST-104b`** | `AC-104` | UI | Placeholder bars kept out of the accessibility tree | Bars marked aria-hidden |
+| **`TEST-104c`** | `AC-104` | UI | Placeholder length follows the rows asked for | Row count matches |
+| **`TEST-104d`** | `AC-104` | UI | Analytics in flight | Skeleton shown, empty message withheld |
+| **`TEST-104e`** | `AC-104` | UI | Analytics answered with nothing | Empty message shown, skeleton gone |
+| **`TEST-105`** | `AC-105` | Manual | Viewport rendering across 3 breakpoints | Visual elements fit within viewport |
 | **`TEST-106`** | `AC-106` | Suite | Full regression test suite execution | All tests pass (0 failures) |
+
+Each acceptance criterion carries at least one case in the direction that must succeed, not only the
+refusal. A suite built from refusals alone reports green while the feature it guards is broken, which
+is how three defects reached review earlier in this project.
 
 ---
 
@@ -112,3 +136,4 @@
 | :--- | :--- | :--- | :--- |
 | 1.0 | 25 Nov 2026 | siripitch-c | Initial contract specification for `F-10` Responsive Hardening & Regression before implementation. |
 | 1.1 | 26 Nov 2026 | siripitch-c | Detailed multi-viewport breakpoint specifications (375px, 768px, 1280px) and debounce invariants under `NFR-01` to `NFR-04`. |
+| 1.2 | 03 Dec 2026 | siripitch-c | Aligned the `NFR-04` and `NFR-05` identifiers with `docs/features.md`. Expanded the STS with the success-direction cases and the variants each criterion needed. Recorded that `AC-101` and `AC-102` were already implemented before this issue opened but carried no test, and that `TEST-105` is a manual audit rather than an E2E case, because a headless viewport assertion cannot see overlapping text. |
