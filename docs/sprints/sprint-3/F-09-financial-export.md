@@ -113,9 +113,9 @@
 ---
 
 ## 6. Definition of Done (DoD)
-1. Contract reviewed and approved by peer engineer.
-2. Verified against `BR-10` authorization requirements.
-3. Tests defined and ready for Sprint 3 implementation phase.
+1. [x] Contract reviewed and approved by peer engineer.
+2. [x] Verified against `BR-10` authorization requirements (`tests/api/reports-export.test.ts`).
+3. [x] Unit & API integration tests (`TEST-90` to `TEST-96`, `tests/unit/csv.test.ts`, `tests/api/reports-export.test.ts`) implemented with TDD red/green commits and green CI (`test-and-docker`), plus interactive export UI controls on `/reports`.
 
 ---
 
@@ -124,3 +124,4 @@
 | :--- | :--- | :--- | :--- |
 | 1.0 | 25 Nov 2026 | KaiDaoMuKrobb | Initial contract specification for `F-09` Financial Report Export (CSV/JSON) before implementation. |
 | 1.1 | 26 Nov 2026 | KaiDaoMuKrobb | Aligned authorization rules with `BR-10` (Reviewer-only access) and defined streaming response constraints (`TEST-90` to `TEST-96`). |
+| 1.2 | 03 Dec 2026 | KaiDaoMuKrobb | Recorded implementation of `GET /api/reports/export`, RFC 4180 CSV utility (`src/lib/csv.ts`), `/reports` export controls, and TDD red/green verification (`853e180` -> `d8db5d5`, 9 tests green across `tests/unit/csv.test.ts` and `tests/api/reports-export.test.ts` in PR #66). |
