@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, it, expect, afterEach, vi } from 'vitest';
+import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
 import { render, screen, cleanup, fireEvent } from '@testing-library/react';
 import ErrorBoundary from '../../src/app/error';
 
@@ -16,7 +16,16 @@ import ErrorBoundary from '../../src/app/error';
  * pass a test that only looked for the button.
  */
 describe('Feature F-10: Global error boundary (AC-103)', () => {
-  afterEach(cleanup);
+  // The boundary logs the exception on purpose. Left alone it writes a stack
+  // trace into the CI output of a passing run, where it reads as a failure.
+  beforeEach(() => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+  });
 
   const crash = Object.assign(new Error('Prisma connection pool timeout at line 42'), {
     digest: 'a1b2c3d4',
