@@ -24,7 +24,7 @@ Traceability runs bidirectionally to ensure full alignment between product scope
 | `in-progress` | Implementation or code review currently active on a dedicated feature branch. |
 | `planned` | Allocated to a sprint; criteria and schema will be elaborated as that increment starts. |
 
-> **Note on Test Counts:** On `main` (Release `v0.3.0`, commit `e75a306`), the regression test suite stands at **112/112 passing tests across 15 test files**. `F-05` contributed 11 of those and `F-06` a further 14, each added as its own suite. The 87/87 across 13 files quoted before `F-05` merged was the Sprint 1 and `F-08` baseline both were measured against.
+> **Note on Test Counts:** On `main` (Release `v0.3.0`, commit `e75a306`), the regression test suite stands at **112/112 passing tests across 15 test files**. `F-05` contributed 11 of those and `F-06` a further 14, each added as its own suite. The `TD-05` correction on branch `fix/TD-05-orphaned-claims` adds a further 11 in one suite, taking the figure to **123/123 passing tests across 16 test files**. The 87/87 across 13 files quoted before `F-05` merged was the Sprint 1 and `F-08` baseline both were measured against.
 
 ---
 
@@ -234,6 +234,34 @@ Traceability runs bidirectionally to ensure full alignment between product scope
 | `AC-103` Accessible color contrast across all status badges | Manual UI | UI | Axe-core accessibility scan | `specified` |
 | `AC-104` Complete regression suite executes cleanly under CI | `TEST-104` | CI | GitHub Actions workflow | `specified` |
 
+### 3.4 Sprint 3 Defect Corrections
+
+#### `TD-05` Orphaned Claim Reassignment (siripitch-c)
+*Specification: `docs/sprints/sprint-3/TD-05-orphaned-claims.md` (Issue #62)*
+
+Claims created before `DEC-02 v2.0` can name one account as both requester and assigned reviewer. The
+guard order then refuses every caller: step 3 answers 403 `SELF_APPROVAL` to the owner under `BR-01`,
+step 4 answers 403 `FORBIDDEN` to everyone else under `BR-05`. The cause is closed and these rows are
+the remainder. No route, guard or component is modified, which is why the two refusals below have to
+stay verified rather than change.
+
+The statuses below record the behaviour of the correction, proven by its suite. They do not say that
+`TD-05` is closed. Closing it also requires the correction to be run against the deployed rows and
+both claims to be carried to a terminal status through the ordinary review endpoint, which are items
+4 and 5 of the contract's definition of done. That run is recorded here when it happens.
+
+| AC | Test ID | Level | Target Verification Method | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| `AC-110` Both refusals hold and leave no side effect | `TEST-TD05-01`, `TEST-TD05-02` | API | `tests/api/orphaned-claim-reassignment.test.ts` | `verified` |
+| `AC-111` The entitled slot for the claim's stage is reassigned | `TEST-TD05-03`, `TEST-TD05-03b` | Unit | Correction over `SUBMITTED` and `PENDING_SECOND_APPROVAL` orphans | `verified` |
+| `AC-112` The reviewer named by the repair can decide the claim | `TEST-TD05-04` | API | Decision accepted with HTTP 200 after the repair | `verified` |
+| `AC-113` One `REASSIGN` row records the correction and its operator | `TEST-TD05-05` | Unit | `ApprovalHistory` read back after the repair (`SR-03`) | `verified` |
+| `AC-114` Claims out of scope and healthy claims are untouched | `TEST-TD05-06` | Unit | `DRAFT`, `RETURNED`, `APPROVED`, `REJECTED` and a healthy `SUBMITTED` claim | `verified` |
+| `AC-115` A dry run reports the repair and writes nothing | `TEST-TD05-07` | Unit | Report compared against unchanged rows | `verified` |
+| `AC-116` An orphan with no eligible candidate is reported, not forced | `TEST-TD05-08` | Unit | Candidate pool in which every member is excluded | `verified` |
+| `AC-117` The candidate chosen is reproducible, not order dependent | `TEST-TD05-09` | Unit | Two eligible candidates supplied in reverse order | `verified` |
+| `AC-118` A claim decided after the scan is reported, not overwritten (`BR-02`) | `TEST-TD05-10` | Unit | Conditional write driven from a row read before the claim changed | `verified` |
+
 ---
 
 ## 4. Verification Summary, Coverage & Explicit Gaps
@@ -273,6 +301,7 @@ This register records every agreed scope modification, technical architectural d
 | 24 Nov 2026 | `DEC-02 v2.0` | Invariant Fix | **Refusal of Self-Assignment at Submission:** Submission with requester as assigned reviewer is refused with HTTP 400 `SELF_ASSIGNMENT`. Resolves Lab 6 UAT finding K-2 (orphan claim lock). | Approved by Course TA, Issue #39, PR #40, #42, #44 |
 | 26 Nov 2026 | `DEF-01` | Controlled Defect | **Controlled Boundary Enforcement:** Line item amounts capped at 100,000.00 THB maximum boundary. Tested and proven via `TEST-11b`. | PR #38 |
 | 27 Nov 2026 | `DEC-08` | Scope Revision | **BR-09 Dual Control Approval Threshold Calibration:** Calibrated high-value approval threshold to strictly `> 50,000.00 THB` (initial 10,000.00 THB was a Sprint 1 placeholder example). Ordinary operating expenditures (routine domestic travel, departmental supplies) routinely reach 10,000.00 to 50,000.00 THB; requiring dual executive approval for standard expenses creates an operational bottleneck without risk justification. Setting the threshold at `> 50,000.00 THB` enforces dual control for material non-routine expenditures while claims `<= 50,000.00 THB` complete review in a single stage. Status enum confirmed as `PENDING_SECOND_APPROVAL`. | Team Consultation, `docs/sprints/sprint-2/F-06-second-approval.md` |
+| 01 Dec 2026 | `TD-05` | Defect Correction | **Orphaned Claim Reassignment:** Claims whose entitled reviewer slot is empty or holds their own requester are refused by every caller, because `BR-01` answers the owner and `BR-05` answers everyone else. Corrected by `scripts/reassign-orphaned-claims.ts`, a maintenance command that reassigns the slot for the claim's stage to an eligible reviewer and appends a `REASSIGN` row to `ApprovalHistory` so the correction is recorded rather than applied silently. No route, guard or component is modified: `DEC-02 v2.0` already closed the cause, and the two refusals remain verified by `TEST-TD05-01` and `TEST-TD05-02`. A Prisma migration was rejected as the wrong tool, since a row correction written as schema would run against every fresh database. The correction is specified and proven by `TEST-TD05-01` to `TEST-TD05-10`; applying it to the deployed rows is a separate recorded step. | Issue #62, `docs/sprints/sprint-3/TD-05-orphaned-claims.md` |
 
 ---
 

@@ -9,6 +9,7 @@
     "lint": "next lint",
     "db:migrate": "prisma migrate dev",
     "db:seed": "prisma db seed",
+    "db:fix-orphans": "tsx scripts/fix-orphans.ts",
     "db:studio": "prisma studio",
     "test": "vitest run",
     "test:watch": "vitest",
