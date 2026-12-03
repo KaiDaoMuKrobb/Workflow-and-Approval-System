@@ -13,6 +13,13 @@ if (typeof process.loadEnvFile === 'function') {
   }
 }
 
+// A container or another checkout may already hold 3000. `reuseExistingServer`
+// then adopts it without a word, and the journeys run against whatever that is
+// rather than this working tree. Point PLAYWRIGHT_PORT at the development
+// server already running to test the code in front of you. CI leaves it unset
+// and uses 3000, where nothing else is listening.
+const PORT = Number(process.env.PLAYWRIGHT_PORT ?? 3000);
+
 export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: false,
@@ -21,7 +28,7 @@ export default defineConfig({
   retries: 0,
   timeout: 60000,
   use: {
-    baseURL: 'http://localhost:3000',
+    baseURL: `http://localhost:${PORT}`,
     trace: 'on-first-retry',
   },
   projects: [
@@ -35,8 +42,8 @@ export default defineConfig({
     // smoke journeys run against the production server a release actually
     // serves. Locally the dev server stays, so a developer does not have to
     // rebuild between runs.
-    command: process.env.CI ? 'npx next start -p 3000' : 'npx next dev -p 3000',
-    url: 'http://localhost:3000',
+    command: process.env.CI ? `npx next start -p ${PORT}` : `npx next dev -p ${PORT}`,
+    url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
     timeout: 120000,
   },
