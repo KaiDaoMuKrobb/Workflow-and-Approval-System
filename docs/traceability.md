@@ -24,7 +24,7 @@ Traceability runs bidirectionally to ensure full alignment between product scope
 | `in-progress` | Implementation or code review currently active on a dedicated feature branch. |
 | `planned` | Allocated to a sprint; criteria and schema will be elaborated as that increment starts. |
 
-> **Note on Test Counts:** On `main` (Release `v0.3.0`, commit `e75a306`), the regression test suite stands at **112/112 passing tests across 15 test files**. `F-05` contributed 11 of those and `F-06` a further 14, each added as its own suite. The `TD-05` correction adds a further 11 in one suite, taking the figure to **123/123 passing tests across 16 test files**. `F-10` adds 18 more across five suites, taking the figure to **141/141 passing tests across 21 test files**. The 87/87 across 13 files quoted before `F-05` merged was the Sprint 1 and `F-08` baseline both were measured against.
+> **Note on Test Counts:** On `main` (Release `v0.3.0`, commit `e75a306`), the regression test suite stands at **112/112 passing tests across 15 test files**. `F-05` contributed 11 of those and `F-06` a further 14, each added as its own suite. The `TD-05` correction adds a further 11 in one suite, taking the figure to **123/123 passing tests across 16 test files**. `F-10` adds 18 more across five suites, taking the figure to **141/141 passing tests across 21 test files**. `F-10` also adds three Playwright cases in `tests/e2e/viewport-audit.spec.ts`, which `npm test` does not count because `vitest.config.ts` excludes `tests/e2e`; they run under `npm run test:e2e` and on every pull request in CI. The 87/87 across 13 files quoted before `F-05` merged was the Sprint 1 and `F-08` baseline both were measured against.
 
 ---
 
@@ -68,7 +68,7 @@ Traceability runs bidirectionally to ensure full alignment between product scope
 | `NFR-01` Passwords hashed with bcrypt | `F-01` | 1 | `AC-01` .. `AC-04` | Automated test asserts `$2a$` or `$2b$` prefix | `verified` (112/112 suite) |
 | `NFR-02` Unauthenticated access refused | `SR-01` | 1 | `AC-23`, `AC-37`, `AC-80` | Automated tests verify 401 on protected routes | `verified` (112/112 suite) |
 | `NFR-03` List endpoints respond under 500ms | `F-03`, `F-07` | 1, 2 | `AC-29`, `AC-76b` | Vitest timer assertions against seeded DB | `verified` (112/112 suite) |
-| `NFR-04` Responsive layout (mobile/tablet/desktop) | `F-10` | 3 | `AC-105` | Browser viewport audit at 375px, 768px and 1280px | `specified` |
+| `NFR-04` Responsive layout (mobile/tablet/desktop) | `F-10` | 3 | `AC-105` | `verified` (`TEST-105` measures `scrollWidth` against `clientWidth` on five screens at 375px, 768px and 1280px, and files the screenshots it asserts on) |
 | `NFR-05` Sub-second aggregated analytics | `F-08` | 3 | `AC-86` | Vitest API execution time measured at 225ms | `verified` (PR #46) |
 | `SR-01` Auth check order (401 -> 404 -> 403 -> 400) | Core | 1 | `AC-38` | Proven by `TEST-38`, `TEST-33b`, `TEST-34b` | `verified` (Universal guard ordering) |
 | `SR-02` Standard error envelope | Core | 1 | All negative AC | `{ success: false, error: { message, code } }` | `verified` (Universal error schema) |
@@ -240,7 +240,7 @@ and its tests were written against.
 | `AC-102` Concurrent decisions on one claim: only the first is written | `TEST-102`, `TEST-102b`, `TEST-102c` | API | `tests/api/review-concurrency.test.ts` | `verified` |
 | `AC-103` A render failure offers recovery rather than a blank screen | `TEST-103` .. `TEST-103d` | UI | `tests/unit/error-boundary.test.tsx` | `verified` |
 | `AC-104` Empty and loading states are distinct and announced | `TEST-104a` .. `TEST-104e`, carried by `TEST-28`, `TEST-28b` | UI | `tests/unit/loading-skeleton.test.tsx`, `tests/unit/reports-loading.test.tsx`, `tests/unit/dashboard-empty.test.tsx` | `verified` |
-| `AC-105` No horizontal overflow at 375px, 768px and 1280px | `TEST-105` | Manual UI | Browser viewport audit, evidence filed in `docs/evidence/` | `specified` |
+| `AC-105` No horizontal overflow at 375px, 768px and 1280px | `TEST-105` | E2E / Manual UI | `tests/e2e/viewport-audit.spec.ts`, screenshots filed in `docs/evidence/ac-105/` | `verified` |
 | `AC-106` The full regression suite runs green | `TEST-106` | Suite | `npm test`, 141/141 across 21 files, and on every pull request in CI | `verified` |
 
 Section 2.1 item 6 of the contract is not an acceptance criterion but a pipeline requirement: the
@@ -287,7 +287,7 @@ In accordance with Deliverable 2 §3.4 and §5, coverage distinguishes between *
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | **Functional Requirements (FR)** | 10 | 10 | 9 (`FR-01` .. `FR-09`) | **100.0%** (10/10) | **90.0%** (9/10) |
 | **Business Rules (BR)** | 11 | 11 | 10 (`BR-01` .. `BR-09`) | **100.0%** (11/11) | **90.9%** (10/11) |
-| **Non-Functional Requirements (NFR)** | 5 | 5 | 4 (`NFR-01` .. `NFR-03`, `NFR-05`) | **100.0%** (5/5) | **80.0%** (4/5) |
+| **Non-Functional Requirements (NFR)** | 5 | 5 | 5 (`NFR-01` .. `NFR-05`) | **100.0%** (5/5) | **100.0%** (5/5) |
 | **System Responsibilities (SR)** | 5 | 5 | 5 (`SR-01` .. `SR-05`) | **100.0%** (5/5) | **100.0%** (5/5) |
 
 ### 4.2 Explicit Coverage Gaps & Deferred Verification
@@ -298,7 +298,6 @@ The following requirements have complete specifications committed in repository 
 | :--- | :--- | :--- | :--- | :--- |
 | `FR-10` Financial report export (CSV) | `F-09` | `KaiDaoMuKrobb` | `tests/api/reports-export.test.ts` (`TEST-90` .. `TEST-95`) | Sprint 3 Candidate |
 | `BR-10` Financial export role restriction (Reviewer only) | `F-09` | `KaiDaoMuKrobb` | `tests/api/reports-export.test.ts` (`TEST-91`) | Sprint 3 Candidate |
-| `NFR-04` Responsive layout (mobile/tablet/desktop) | `F-10` | `siripitch-c` | Browser viewport audit (`AC-105`), evidence filed in `docs/evidence/` | Sprint 3 Candidate |
 | `TD-05` Orphaned claim correction applied to the deployed database | `TD-05` | `siripitch-c` | `npm run db:fix-orphans` run as a Cloud Run job after the `v1.0.0` release, then both claims carried to a terminal status through the review endpoint | `v1.0.0` Release |
 
 ---

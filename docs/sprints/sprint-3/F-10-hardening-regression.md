@@ -115,7 +115,7 @@
 | **`TEST-104c`** | `AC-104` | UI | Placeholder length follows the rows asked for | Row count matches |
 | **`TEST-104d`** | `AC-104` | UI | Analytics in flight | Skeleton shown, empty message withheld |
 | **`TEST-104e`** | `AC-104` | UI | Analytics answered with nothing | Empty message shown, skeleton gone |
-| **`TEST-105`** | `AC-105` | Manual | Viewport rendering across 3 breakpoints | Visual elements fit within viewport |
+| **`TEST-105`** | `AC-105` | E2E | Viewport rendering across 3 breakpoints | No horizontal overflow on any screen; screenshots filed |
 | **`TEST-106`** | `AC-106` | Suite | Full regression test suite execution | All tests pass (0 failures) |
 
 Each acceptance criterion carries at least one case in the direction that must succeed, not only the
@@ -136,4 +136,5 @@ is how three defects reached review earlier in this project.
 | :--- | :--- | :--- | :--- |
 | 1.0 | 25 Nov 2026 | siripitch-c | Initial contract specification for `F-10` Responsive Hardening & Regression before implementation. |
 | 1.1 | 26 Nov 2026 | siripitch-c | Detailed multi-viewport breakpoint specifications (375px, 768px, 1280px) and debounce invariants under `NFR-01` to `NFR-04`. |
-| 1.2 | 03 Dec 2026 | siripitch-c | Aligned the `NFR-04` and `NFR-05` identifiers with `docs/features.md`. Expanded the STS with the success-direction cases and the variants each criterion needed. Recorded that `AC-101` and `AC-102` were already implemented before this issue opened but carried no test, and that `TEST-105` is a manual audit rather than an E2E case, because a headless viewport assertion cannot see overlapping text. |
+| 1.2 | 03 Dec 2026 | siripitch-c | Aligned the `NFR-04` and `NFR-05` identifiers with `docs/features.md`. Expanded the STS with the success-direction cases and the variants each criterion needed. Recorded that `AC-101` and `AC-102` were already implemented before this issue opened but carried no test. |
+| 1.3 | 03 Dec 2026 | siripitch-c | `TEST-105` is automated after all. Horizontal overflow is one measurement per screen, so `tests/e2e/viewport-audit.spec.ts` asserts it at all three widths and files the screenshots it asserts on; a reader still looks at those for overlap and spacing, which no assertion judges. The audit found one defect: the claim list header was 56px wider than a 375px viewport and the control pushed off the right edge was Sign out, so on a phone there was no way to end the session. Fixed by hiding the role badge and the queue label below 640px. The queue table header was also made sticky, which section 2.1 item 5 asks for and no table had. |
