@@ -17,6 +17,7 @@
 | BR | `BR-10` | Report export authorization: restricted to `REVIEWER` or `ADMIN` roles. Requesters are refused |
 | NFR | `NFR-02` | Unauthenticated requests receive HTTP 401 `UNAUTHENTICATED` with zero entity leakage |
 | DEC | `DEC-06` | Invariant guard evaluation order: `401 UNAUTHENTICATED` -> `403 FORBIDDEN` -> `400 VALIDATION_ERROR` -> `200 SUCCESS` |
+| DEC | `DEC-09` | Organization-wide financial export (`FR-10`) is governed by role (`BR-10`: `REVIEWER` only) rather than row-level `BR-05` visibility; `DRAFT` claims are private unsubmitted work and excluded (`400 VALIDATION_ERROR`) |
 
 ---
 
@@ -27,7 +28,7 @@
 1. **Multiple Formats:** Supports CSV (`format=csv`) and JSON (`format=json`). Default format is CSV.
 2. **Filtering Parameters:** Allows filtering exports by date range (`from`, `to`), department (`department`), and status (`status`). By default, only `APPROVED` records are exported unless explicitly specified.
 3. **Audit Trail Completeness:** Exported rows include complete metadata: `requestNumber`, `requesterName`, `requesterDepartment`, `submittedAt`, `decidedAt`, `reviewerName`, `itemCount`, `totalAmount`, and line item breakdown.
-4. **CSV Header Formatting:** Standardized headers with comma-separated values, RFC 4180 quotation escaping for strings containing commas or quotes.
+4. **CSV Header Formatting & Formula Safety:** Standardized headers with comma-separated values, RFC 4180 quotation escaping for strings containing commas, quotes, or newlines, and spreadsheet formula-injection neutralization (cells beginning with `=`, `+`, `-`, `@`, tab, or CR are prefixed with `'`).
 5. **Role-Based Protection (`BR-10`):** Only authenticated users with `REVIEWER` or `ADMIN` role can download financial exports. Standard requesters receive HTTP 403 `FORBIDDEN`.
 
 ---
@@ -43,10 +44,12 @@
 | Parameter | Type | Validation / Constraints | Default |
 | :--- | :--- | :--- | :--- |
 | `format` | string | `csv` or `json` | `csv` |
-| `from` | string | ISO date string (`YYYY-MM-DD`) | None |
-| `to` | string | ISO date string (`YYYY-MM-DD`); must be >= `from` | None |
+| `from` | string | ISO date string (`YYYY-MM-DD`); filters `ExpenseRequest.createdAt` (UTC start-of-day) | None |
+| `to` | string | ISO date string (`YYYY-MM-DD`); filters `ExpenseRequest.createdAt` (UTC end-of-day); must be >= `from` | None |
 | `department` | string | Filter by requester department | None |
-| `status` | string | Valid `RequestStatus` enum value | `APPROVED` |
+| `status` | string | Exportable `RequestStatus` enum value (`DRAFT` excluded per `DEC-09`) | `APPROVED` |
+
+> **Date Filter Semantics:** `from` and `to` bound `ExpenseRequest.createdAt`, not approval decision date. Consequently, a claim created in October and approved in November is excluded from a November `from=2026-11-01&to=2026-11-30` export.
 
 #### Error Responses
 - **401 Unauthorized:** Missing or invalid session token (`UNAUTHENTICATED`).
@@ -113,9 +116,9 @@
 ---
 
 ## 6. Definition of Done (DoD)
-1. Contract reviewed and approved by peer engineer.
-2. Verified against `BR-10` authorization requirements.
-3. Tests defined and ready for Sprint 3 implementation phase.
+1. [x] Contract reviewed and approved by peer engineer.
+2. [x] Verified against `BR-10` authorization requirements (`tests/api/reports-export.test.ts`).
+3. [x] Unit & API integration tests (`TEST-90` to `TEST-96`, `tests/unit/csv.test.ts`, `tests/api/reports-export.test.ts`) implemented with TDD red/green commits and green CI (`test-and-docker`), plus interactive export UI controls on `/reports`.
 
 ---
 
@@ -124,3 +127,5 @@
 | :--- | :--- | :--- | :--- |
 | 1.0 | 25 Nov 2026 | KaiDaoMuKrobb | Initial contract specification for `F-09` Financial Report Export (CSV/JSON) before implementation. |
 | 1.1 | 26 Nov 2026 | KaiDaoMuKrobb | Aligned authorization rules with `BR-10` (Reviewer-only access) and defined streaming response constraints (`TEST-90` to `TEST-96`). |
+| 1.2 | 03 Dec 2026 | KaiDaoMuKrobb | Recorded implementation of `GET /api/reports/export`, RFC 4180 CSV utility (`src/lib/csv.ts`), `/reports` export controls, and TDD red/green verification (`853e180` -> `d8db5d5`, 9 tests green across `tests/unit/csv.test.ts` and `tests/api/reports-export.test.ts` in PR #66). |
+| 1.3 | 03 Dec 2026 | KaiDaoMuKrobb | Addressed PR #66 review feedback: added CSV formula-injection prefixing (`TEST-94c`), excluded `DRAFT` from exportable statuses (`DEC-09`), documented `createdAt` date bounds, added `role="alert"` on export error banner, and expanded department dropdown options beyond approved-only departments. |
