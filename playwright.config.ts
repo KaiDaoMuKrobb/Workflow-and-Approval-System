@@ -1,5 +1,18 @@
 import { defineConfig, devices } from '@playwright/test';
 
+// The seeded demo password lives in .env. Next.js loads that file for the
+// server it runs, but nothing loads it for this process, so without these lines
+// the journeys below authenticate with whatever fallback the spec happens to
+// carry and a missing variable reads as a broken login screen. vitest.config.ts
+// does the same thing for the same reason.
+if (typeof process.loadEnvFile === 'function') {
+  try {
+    process.loadEnvFile();
+  } catch {
+    // Already loaded, or absent in CI, where the workflow sets the variables.
+  }
+}
+
 export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: false,
