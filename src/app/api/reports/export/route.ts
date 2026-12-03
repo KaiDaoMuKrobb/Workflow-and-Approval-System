@@ -103,12 +103,17 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    const validStatuses = Object.values(RequestStatus);
+    const EXPORTABLE_STATUSES: readonly string[] = Object.values(RequestStatus).filter(
+      (s) => s !== RequestStatus.DRAFT
+    );
     let targetStatus: RequestStatus = RequestStatus.APPROVED;
     if (statusParam) {
-      if (!validStatuses.includes(statusParam as RequestStatus)) {
+      if (
+        statusParam === RequestStatus.DRAFT ||
+        !EXPORTABLE_STATUSES.includes(statusParam)
+      ) {
         return jsonError(
-          'Invalid query parameters: status must be a valid RequestStatus',
+          'Invalid query parameters: status must be an exportable non-DRAFT RequestStatus',
           'VALIDATION_ERROR',
           400
         );

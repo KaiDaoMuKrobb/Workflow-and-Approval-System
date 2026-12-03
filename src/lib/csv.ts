@@ -32,16 +32,20 @@ export const EXPORT_CSV_HEADERS = [
   'itemsBreakdown',
 ] as const;
 
+const FORMULA_LEAD = /^[=+\-@\t\r]/;
+
 /**
- * Escapes one cell value according to RFC 4180:
- * wraps fields containing commas, double quotes, CR, or LF in double quotes
- * and doubles any embedded quote characters.
+ * Escapes one cell value according to RFC 4180 while neutralizing spreadsheet
+ * formula injection (`=`, `+`, `-`, `@`, tab, CR) by prefixing `'` before quoting.
  */
 export function escapeCsvCell(value: string | number | null | undefined): string {
   if (value === null || value === undefined) {
     return '';
   }
-  const str = String(value);
+  let str = String(value);
+  if (FORMULA_LEAD.test(str)) {
+    str = `'${str}`;
+  }
   if (/[",\r\n]/.test(str)) {
     return `"${str.replace(/"/g, '""')}"`;
   }

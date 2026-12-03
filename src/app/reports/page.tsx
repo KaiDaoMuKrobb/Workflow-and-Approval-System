@@ -67,6 +67,11 @@ export default function ReportsPage() {
   const [exportDepartment, setExportDepartment] = useState('');
   const [exportingFormat, setExportingFormat] = useState<'csv' | 'json' | null>(null);
   const [exportError, setExportError] = useState<string | null>(null);
+  const [knownDepartments, setKnownDepartments] = useState<string[]>([
+    'Engineering',
+    'Marketing',
+    'Management',
+  ]);
 
   const fetchReports = useCallback(async () => {
     setLoading(true);
@@ -113,6 +118,20 @@ export default function ReportsPage() {
             return;
           }
           await fetchReports();
+          try {
+            const revRes = await fetch('/api/reviewers');
+            if (revRes.ok) {
+              const revJson = await revRes.json();
+              const revDepts = (revJson.data?.reviewers || [])
+                .map((r: { department?: string }) => r.department)
+                .filter((d: unknown): d is string => typeof d === 'string' && d.trim().length > 0);
+              if (revDepts.length > 0) {
+                setKnownDepartments((prev) => Array.from(new Set([...prev, ...revDepts])));
+              }
+            }
+          } catch {
+            // Non-blocking fallback to baseline + summary departments
+          }
         }
       } catch {
         setError('Session check failed.');
@@ -462,7 +481,7 @@ export default function ReportsPage() {
           </div>
 
           {exportError && (
-            <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 rounded-lg text-xs">
+            <div role="alert" className="p-3 bg-rose-50 border border-rose-200 text-rose-700 rounded-lg text-xs">
               {exportError}
             </div>
           )}
@@ -505,11 +524,18 @@ export default function ReportsPage() {
                 className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-800 bg-white focus:border-indigo-500 focus:outline-none"
               >
                 <option value="">All Departments</option>
-                {(data?.byDepartment || []).map((dept) => (
-                  <option key={dept.department} value={dept.department}>
-                    {dept.department}
-                  </option>
-                ))}
+                {Array.from(
+                  new Set([
+                    ...knownDepartments,
+                    ...(data?.byDepartment.map((d) => d.department) || []),
+                  ])
+                )
+                  .sort()
+                  .map((dept) => (
+                    <option key={dept} value={dept}>
+                      {dept}
+                    </option>
+                  ))}
               </select>
             </div>
 

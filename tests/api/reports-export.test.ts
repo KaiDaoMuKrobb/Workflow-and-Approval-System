@@ -244,6 +244,13 @@ describe('Feature F-09: Financial Reimbursement Report Export (FR-10 / BR-10)', 
     const badStatusRes = await exportReportsHandler(badStatusReq);
     expect(badStatusRes.status).toBe(400);
     expect((await badStatusRes.json()).error.code).toBe('VALIDATION_ERROR');
+
+    // DEC-09: DRAFT claims are unsubmitted private work and cannot be exported
+    const draftStatusReq = new NextRequest('http://localhost:3000/api/reports/export?status=DRAFT');
+    draftStatusReq.headers.set('cookie', `expense_session=${carolCookie}`);
+    const draftStatusRes = await exportReportsHandler(draftStatusReq);
+    expect(draftStatusRes.status).toBe(400);
+    expect((await draftStatusRes.json()).error.code).toBe('VALIDATION_ERROR');
   });
 
   it('TEST-92 / AC-92 & TEST-94 / AC-94: reviewer downloads RFC 4180 CSV with attachment headers and APPROVED default filter', async () => {
