@@ -103,6 +103,17 @@ jobs:
       - name: Build the application
         run: npm run build
 
+      # F-10 section 2.1 item 6. Only Chromium is installed: the journeys check
+      # application behaviour, not rendering differences between engines, and
+      # three browsers would treble the slowest step in this job.
+      - name: Install the Playwright browser
+        run: npx playwright install --with-deps chromium
+
+      # Runs against the build above. The seeded demo accounts come from the
+      # job environment, so no credential is written in this file.
+      - name: Run the browser smoke journeys
+        run: npm run test:e2e
+
       # The image is built but never pushed here.
       - name: Verify the production image builds
         run: docker build -t expenseflow:ci .
