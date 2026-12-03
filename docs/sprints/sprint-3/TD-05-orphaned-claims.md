@@ -16,10 +16,10 @@
 | Type | ID | Statement |
 | :--- | :--- | :--- |
 | BR | `BR-01` | A reviewer cannot decide a request they raised themselves |
-| BR | `BR-03` | A decided request is immutable |
+| BR | `BR-02` | Transitions follow the state machine, and a request in `APPROVED` or `REJECTED` is terminal and immutable |
 | BR | `BR-05` | Only the reviewer entitled to the current stage can decide a request |
 | FR | `FR-05` | A decision carries a mandatory comment, so the audit trail explains every change |
-| SR | `SR-03` | Every state change is recorded in `ApprovalHistory` |
+| SR | `SR-03` | Every state transition writes an `ApprovalHistory` row, and the trail is append-only |
 | DEC | `DEC-02 v2.0` | Self-assignment is refused at submit with HTTP 400 `SELF_ASSIGNMENT`. Released in `v0.2.0` |
 | DEC | `DEC-06` | Guard order on the review route is 401, then 404, then 403, then 400 |
 
@@ -71,7 +71,7 @@ so that it cannot be defeated by the stage.
 | :--- | :--- |
 | Let `F-05` RETURN clear them | `action` is parsed at step 6, line 126, after both 403 guards. The owner cannot send `RETURN` any more than they can send `APPROVE`, so the return path is unreachable for these rows |
 | A Prisma migration | A migration describes schema. A row correction written as a migration would run against every fresh database, including the grader's, where these rows do not exist, and would either fail or silently match nothing |
-| Edit the rows by hand in Prisma Studio or SQL | Leaves no `ApprovalHistory` row, so `SR-03` is broken by the fix itself, and leaves no repeatable artefact to test or to show as evidence |
+| Edit the rows by hand in Prisma Studio or SQL | Leaves no `ApprovalHistory` row, so a claim's routing changes with nothing in the trail to say who changed it or why, which is the condition `SR-03` exists to prevent. It also leaves no repeatable artefact to test or to show as evidence |
 | Relax the `BR-01` guard for self-assigned claims | Weakens the rule the course requires to be demonstrated, to work around two rows |
 
 ---
@@ -93,28 +93,41 @@ Left untouched, with a test for each:
 | :--- | :--- |
 | `DRAFT` | No reviewer is committed yet, and `assignedReviewerId` is null by design. Submitting the claim sets it, and `DEC-02 v2.0` refuses the self-assignment at that point |
 | `RETURNED` | The claim is back with its requester, who resubmits through the submit route, where `DEC-02 v2.0` refuses the self-assignment. The row heals itself and needs no intervention |
-| `APPROVED`, `REJECTED` | Terminal. `BR-03` makes them immutable, and a decided claim is not waiting on anyone |
+| `APPROVED`, `REJECTED` | Terminal. `BR-02` makes them immutable, and a decided claim is not waiting on anyone |
 
 ### 4.2 Choosing the replacement reviewer
 
 The eligibility rule mirrors the submit route rather than inventing a second one. A candidate must:
 
-1. hold the `REVIEWER` role, as `submit/route.ts` line 79 requires;
+1. hold the `REVIEWER` role, as `submit/route.ts` line 80 requires;
 2. not be the claim's `requesterId`, as `DEC-02 v2.0` requires;
 3. not already occupy the other reviewer slot on the same claim, so a repair cannot put one person
    in both stages and break the dual control `BR-09` exists to enforce.
 
 Among the candidates the script takes the first by `createdAt` ascending, with `email` ascending as
-the tie break. The order is specified, not incidental: an unordered pick would make `TEST-TD05-03`
-pass or fail depending on row order.
+the tie break. The order is specified, not incidental: an unordered pick would make a repair depend
+on whatever order the database returned, and `TEST-TD05-09` passes the pool in the opposite order to
+prove the rule and not the argument.
 
-If no candidate exists the claim is reported as unrepairable and left exactly as it was. The script
-does not create a user to fix a claim.
+The pool itself is an input. `candidateIds` names the reviewers that may receive a reassigned claim;
+omitted, every holder of the `REVIEWER` role is a candidate. Two reasons:
+
+1. An operator correcting live rows should be able to say where the work goes. Letting the user table
+   decide is acceptable for a seeded database and not for a real one.
+2. Without it the candidate depends on how many reviewers happen to exist, which differs between a
+   developer database, a freshly seeded CI database and production. A test that does not name the
+   pool asserts the row count rather than the rule. Revision 1.1 records how that was found.
+
+If no candidate is eligible the claim is reported as unrepairable and left exactly as it was. The
+script does not create a user, and does not relax the rule, to fix a claim.
 
 ### 4.3 The audit row
 
-`SR-03` means the correction is recorded, not applied silently. `ApprovalHistory` requires `actorId`,
-`fromStatus` and `toStatus`, none of them nullable, and a reassignment changes no status, so:
+`SR-03` requires a row for every state transition and an append-only trail. A reassignment changes
+no status, so it does not fall under that sentence literally, and the row below is written for the
+reason the rule exists: nothing about a claim should change without the trail saying who changed it
+and why. `ApprovalHistory` requires `actorId`, `fromStatus` and `toStatus`, none of them nullable,
+so:
 
 | Column | Value |
 | :--- | :--- |
@@ -130,14 +143,24 @@ row with no interface change.
 
 There is no system account in the seed, and inventing one would put a fictitious user in the audit
 trail. The operator id is therefore a required input: the script refuses to run without one, and
-refuses an id that does not name an existing user. The person who runs the correction is the person
-the trail names.
+refuses an id that does not name an existing user. The trail then names the account the correction
+was run under. Every account in this project is synthetic, so that account is necessarily one of the
+seeded reviewers rather than a personal one, and the evidence records which was used.
 
 ### 4.4 Atomicity
 
 Each claim is repaired in one `prisma.$transaction`: the reviewer slot and its `ApprovalHistory` row
 are written together, so a claim can never end up reassigned with nothing to explain it. One failing
 claim does not roll back the claims already repaired, and each is reported individually.
+
+The write is also conditional on the row still being the one that was scanned. The scan reads a list
+and the repairs are written one at a time, so between the two a reviewer can decide a claim: two
+tabs, a slow maintenance window, a second run of the correction. The update therefore matches on the
+claim's id, the status it was scanned in, and the slot value it was scanned with, and a match count
+of zero means the row moved. The claim is then reported rather than written, because forcing the
+write would set a reviewer on a decided claim and append a `REASSIGN` row to a terminal one, which
+`BR-02` forbids and section 4.1 excludes from scope. The review route answers its own version of
+this race the same way, at lines 263 to 274.
 
 ### 4.5 Dry run
 
@@ -168,14 +191,34 @@ export interface OrphanRepairReport {
 
 export async function reassignOrphanedClaims(
   db: PrismaClient,
-  opts: { operatorId: string; dryRun?: boolean; requestIds?: string[] }
+  opts: {
+    operatorId: string;
+    dryRun?: boolean;
+    requestIds?: string[];
+    candidateIds?: string[];
+  }
 ): Promise<OrphanRepairReport>;
+
+/** One conditional write. False when the claim is no longer the row scanned. */
+export async function applyRepair(
+  db: PrismaClient,
+  claim: RepairTarget,
+  newReviewerId: string,
+  operatorId: string
+): Promise<boolean>;
 ```
+
+`applyRepair` is exported, not private, for two reasons. It is the unit of work section 4.4
+describes, and taking the claim as a value rather than re-reading it is what makes the race in that
+section observable: a caller can hand it a row read before the claim changed, which is exactly what
+`TEST-TD05-10` does. A test that had to provoke a real race would be timing dependent and would
+prove nothing on a fast machine.
 
 The client is a parameter rather than a module import, following `prisma/seed.ts`, which builds its
 own `PrismaClient` instead of importing `src/lib/prisma.ts`. `requestIds` scopes a run to named
 claims: the test suite uses it so its assertions cannot be disturbed by rows another suite created,
 and an operator can use it to repair one claim at a time. Omitted, every claim is scanned.
+`candidateIds` narrows the reviewers a repair may choose from, per section 4.2.
 
 The command line lives in a second file, `scripts/fix-orphans.ts`, which builds the client, reads
 the operator id and `--dry-run`, calls the function and prints the report. The split is deliberate.
@@ -229,10 +272,23 @@ real run acts on.
   *Then* it is listed as repairable, and the claim's reviewer slots and history are unchanged.
 
 - **`AC-116` (No eligible reviewer):**
-  *Given* an undecidable claim for which no user satisfies section 4.2
+  *Given* an undecidable claim for which no candidate satisfies section 4.2
   *When* the correction runs
   *Then* the claim is reported as unrepairable with the reason, is left exactly as it was, and no
-  user is created to fill the slot.
+  user is created, and no rule relaxed, to fill the slot.
+
+- **`AC-117` (The choice is reproducible):**
+  *Given* an undecidable claim with two eligible candidates, supplied in the reverse of the order
+  section 4.2 fixes
+  *When* the correction runs
+  *Then* the reviewer with the earlier `createdAt` is chosen, so the same database and the same
+  claim always produce the same repair.
+
+- **`AC-118` (The row moved under the correction):**
+  *Given* a claim that was scanned as an orphan and has since been decided
+  *When* the repair for it is written
+  *Then* nothing is written, no `REASSIGN` row is added, the decided claim keeps its status and
+  reviewer, and the claim is reported instead.
 
 ---
 
@@ -249,6 +305,8 @@ real run acts on.
 | **`TEST-TD05-06`** | `AC-114` | Unit | Claims out of scope and a healthy claim | Unmodified, no new history rows |
 | **`TEST-TD05-07`** | `AC-115` | Unit | The correction in `--dry-run` | Reported, nothing written |
 | **`TEST-TD05-08`** | `AC-116` | Unit | An orphan with no eligible candidate | Reported unrepairable, row unchanged |
+| **`TEST-TD05-09`** | `AC-117` | Unit | An empty first stage slot, two eligible candidates passed newest first | The earlier account is chosen |
+| **`TEST-TD05-10`** | `AC-118` | Unit | A repair written from a row read before the claim was approved | Declined, no `REASSIGN` row, claim unchanged |
 
 Three of these cases are green before and after this change, by design, and are **not** offered as
 red evidence. They are declared as such in the suite header rather than counted among the failures:
@@ -258,15 +316,26 @@ red evidence. They are declared as such in the suite header rather than counted 
 | `TEST-TD05-01`, `TEST-TD05-02` | They state the defect. No guard is modified, so both refusals must answer exactly as they always did, before the fix and after it |
 | `TEST-TD05-06` | A stub that writes nothing cannot touch a claim out of scope either. The case earns its place by failing if the implemented scan is too broad, which is the risk section 4.1 exists to control, not by failing today |
 
-The red evidence the handout section 4.2 asks for is `TEST-TD05-03`, `TEST-TD05-03b`,
-`TEST-TD05-04`, `TEST-TD05-05`, `TEST-TD05-07` and `TEST-TD05-08`: six failures, each on an
-assertion about behaviour rather than on a missing import.
+The red evidence the handout section 4.2 asks for is six cases, captured failing against the stub on
+commit `37ad37e` before any behaviour existed: `TEST-TD05-03`, `TEST-TD05-03b`, `TEST-TD05-04`,
+`TEST-TD05-05`, `TEST-TD05-07` and `TEST-TD05-08`. Each failed on an assertion about behaviour
+rather than on a missing import, and the run is recorded with the six failures and three passes.
+
+`TEST-TD05-09` and `TEST-TD05-10` were added later, in revisions 1.1 and 1.2, after the first run
+showed that a case can pass for the wrong reason and that the write needed a condition. They are
+**not** offered as captured red evidence and are not counted among the six: `TEST-TD05-09` was
+written after the stub was replaced, and `TEST-TD05-10` calls `applyRepair`, which the stub never
+had, so the file could not even have compiled against commit `37ad37e`. What they are is the reason
+revision 1.1 and 1.2 exist, and they fail on any build where the behaviour they describe is absent.
 
 The red commit adds the script as a stub that scans nothing and writes nothing, so that the suite
 resolves its import and every case runs. Without it the file would fail to load and the two cases
 that must be green would never execute, which would make the red output evidence of a missing file
-rather than of missing behaviour. This mirrors the precursor commit `F-06` used for the same reason,
-recorded in that contract's revision 1.1.
+rather than of missing behaviour. `F-06` needed a precursor commit for the same reason and recorded
+it in the header of `tests/api/requests-second-approval.test.ts`, lines 34 to 38: there the
+precursor was the schema and its migration, without which the suite could not compile. Here it is a
+module with the right signature and no behaviour. The thing committed differs; the reason is the
+same, and in both cases the precursor changes no guard, so the cases that must stay green do.
 
 ---
 
@@ -290,12 +359,19 @@ they refused before, which is why `TEST-TD05-01` and `TEST-TD05-02` must stay gr
 ## 8. Definition of Done
 
 1. Contract reviewed and approved by the peer engineer before implementation is merged.
-2. `TEST-TD05-03` to `TEST-TD05-07` committed red, with the run output captured, before the script
-   exists.
+2. The six cases named in section 6 committed red, with the run output captured, before the script
+   exists: `TEST-TD05-03`, `TEST-TD05-03b`, `TEST-TD05-04`, `TEST-TD05-05`, `TEST-TD05-07` and
+   `TEST-TD05-08`. Not a range: `TEST-TD05-06` falls inside one and is green by design.
 3. Full suite green after the script is added, with the before and after counts recorded.
 4. The correction run against the deployed database in `--dry-run` first, then for real, with both
-   outputs captured, and `EXP-2026-0006` and `EXP-2026-0010` shown decidable afterwards.
-5. `TD-05` marked closed in `docs/traceability.md`, and reported as closed in the Final book.
+   outputs captured.
+5. `EXP-2026-0006` and `EXP-2026-0010` each then carried to a terminal status through the ordinary
+   review endpoint, with the result captured. Deliverable 2 states this twice and not identically:
+   part C.3 asks that "Both claims can be processed to terminal status via normal API endpoints",
+   while part E.7 is done only when "the two claims reach a terminal state through the normal
+   endpoints". The second is the stricter reading, so it governs. Decidable is what `TEST-TD05-04`
+   proves, and decidable is not decided.
+6. `TD-05` marked closed in `docs/traceability.md`, and reported as closed in the Final book.
 
 ---
 
@@ -304,3 +380,6 @@ they refused before, which is why `TEST-TD05-01` and `TEST-TD05-02` must stay gr
 | Version | Date | Author | Summary of changes |
 | :--- | :--- | :--- | :--- |
 | 1.0 | 29 Nov 2026 | siripitch-c | Initial contract, written before implementation. Two points depart from the plan recorded in Issue #62, both after reading the route code. **The stuck condition is generalised** in section 2.1: the issue describes `requesterId === assignedReviewerId`, which is only the first-stage instance. The route reads `secondReviewerId` at the second stage, so a claim awaiting a second approval is stuck under the same two guards when that slot is null or holds the requester, and the specification now covers both. **`RETURNED` is removed from scope.** The issue says the script repairs any claim that is neither `DRAFT` nor terminal, which includes `RETURNED`, but a returned claim is back with its requester and heals itself on resubmission because `DEC-02 v2.0` refuses the self-assignment, so repairing it would alter a row that is not stuck. Also fixes the operator question the issue left implicit: `ApprovalHistory.actorId` is not nullable and there is no system account in the seed, so section 4.3 makes the operator id a required input rather than inventing a user. |
+| 1.1 | 30 Nov 2026 | siripitch-c | Revised after the first green run, which was not green. `TEST-TD05-08` failed and the reason mattered more than the case: version 1.0 assumed the database held the two reviewers `prisma/seed.ts` creates, and it holds three. `tests/api/reports.test.ts` upserts `carol.reports@test.com` as a `REVIEWER` in its `beforeAll` and removes only requests and items in its `afterAll`, so the account survives every run. The correction rightly found that third reviewer eligible, which means the five repair cases that did pass had passed by accident: the candidate they asserted depended on a population that differs between a developer database, a freshly seeded CI database and production, and `fileParallelism: false` makes it depend on suite order too. **Added `candidateIds`** to section 4.2 and 4.6 so the pool is named rather than discovered, which an operator writing to live rows needs in its own right. Every case now passes it. **Added `AC-117` and `TEST-TD05-09`**, which cover the ordering rule that section 4.2 had always specified and nothing had tested, and which also reach the empty first stage slot that section 2.1 describes and no other case exercised. The leaked account in `reports.test.ts` is a separate defect in a separate file and is reported separately, not fixed here. |
+| 1.2 | 01 Dec 2026 | siripitch-c | Revised after reading the finished implementation against this document. **The write was not conditional.** The scan read a list and each repair was written afterwards with `where: { id }` alone, so a claim decided between the two would have had its reviewer overwritten and a `REASSIGN` row appended while terminal. That breaks `BR-03` and contradicts section 4.1 of this document, which excludes decided claims from scope. The same defect class is already guarded in `review/route.ts` at lines 263 to 274, and section 4.4 now specifies the same treatment: the update matches on the id, the scanned status and the scanned slot value, and a count of zero reports the claim instead of forcing it. **Added `AC-118` and `TEST-TD05-10`**, and **exported `applyRepair`** in section 4.6 so the condition is observable from a test without depending on timing. Also refused an empty `--requests` or `--candidates` value at the command line, which previously read as no restriction and would have silently widened the pool the operator had tried to narrow. Corrected the claim in section 6 that `TEST-TD05-09` was red against commit `37ad37e`: it was written after the stub was replaced, and `TEST-TD05-10` could not have compiled against that commit at all, so neither is counted as captured red evidence. |
+| 1.3 | 03 Dec 2026 | siripitch-c | Revised after checking every citation in this document against its source rather than against our own notes. **The definition of done asked for less than the team promised.** Item 4 required the two claims to be "shown decidable" after the correction. Deliverable 2 part E.7 is done only when "the two claims reach a terminal state through the normal endpoints", and part C.3 words it as being able to process them to terminal status through the normal API. Decidable is what `TEST-TD05-04` proves; carrying each claim to a terminal status is a separate step, and it is now item 5. Also corrected the suite header, which listed `TEST-TD05-09` among the cases captured red on commit `37ad37e`: that commit holds nine cases and not that one, and the file in its present form imports `applyRepair`, which the stub never exported, so it could not have compiled there at all. The captured red evidence is six cases, as section 6 already stated. Item 2 of this section named that set as the range `TEST-TD05-03` to `TEST-TD05-07`, which includes `TEST-TD05-06`, green by design, and leaves out `TEST-TD05-08`, which was red; the six are now listed rather than ranged. **The rule cited for a decided claim was the wrong one.** Revision 1.2 and the code, tests and traceability row it produced all cited `BR-03`. `BR-03` is immutability after submission and restrains the requester from editing a submitted claim's items or header fields. The rule that makes `APPROVED` and `REJECTED` immutable is `BR-02`, as `docs/srs.md` states in its closing line and as `docs/traceability.md` already records against each of the two. `src/app/api/requests/[id]/review/route.ts` cites `BR-02` for this same race. Every citation in this change now reads `BR-02`; the 1.2 row above is left as it was written. `SR-03` was also leaned on too hard: it covers state transitions and an append-only trail, and a reassignment is neither, so section 4.3 now says the row is written for the reason the rule exists rather than because the rule compels it, and the rejected alternative no longer claims a hand edit breaks it. |

@@ -2,7 +2,7 @@
 
 [![Course](https://img.shields.io/badge/Course-CPE%20334%20Software%20Engineering-blue)](https://github.com)
 [![Deliverable](https://img.shields.io/badge/Deliverable-Sprint%202%20Completion%20(v0.3.0)-success)](https://github.com/KaiDaoMuKrobb/Workflow-and-Approval-System/releases/tag/v0.3.0)
-[![Tests](https://img.shields.io/badge/Tests-112%20passed%20%7C%2015%20files-brightgreen)](https://github.com/KaiDaoMuKrobb/Workflow-and-Approval-System/actions)
+[![Tests](https://img.shields.io/badge/Tests-123%20passed%20%7C%2016%20files-brightgreen)](https://github.com/KaiDaoMuKrobb/Workflow-and-Approval-System/actions)
 [![Deployment](https://img.shields.io/badge/Deploy-Cloud%20Run%20(expenseflow--00009--44r)-blueviolet)](https://expenseflow-231151010524.asia-southeast1.run.app)
 [![Theme](https://img.shields.io/badge/Theme-5%20Workflow%20%26%20Approval-orange)](https://github.com)
 
@@ -20,7 +20,7 @@ ExpenseFlow is an enterprise-grade full-stack web application developed for **CP
 - **Database:** PostgreSQL (Google Cloud SQL in Production, Containerized PostgreSQL via Docker locally)
 - **ORM:** Prisma ORM 5.22 with exact `Decimal(12, 2)` monetary handling
 - **Security:** `bcryptjs` password hashing (salt rounds = 10), JWT in `HttpOnly` session cookies (`expense_session`)
-- **Testing:** Vitest (Unit & Route Integration) + Playwright (End-to-End) - **112 tests passing across 15 files**
+- **Testing:** Vitest (Unit & Route Integration) + Playwright (End-to-End) - **123 tests passing across 16 files**
 - **Styling:** Tailwind CSS + Lucide Icons
 - **Cloud Infrastructure:** Google Cloud Run, Cloud SQL for PostgreSQL, Artifact Registry, GitHub Actions CI/CD with Workload Identity Federation (WIF)
 
@@ -68,6 +68,28 @@ npm run dev
 ```
 Open [http://localhost:3000](http://localhost:3000) in your browser.
 
+### Maintenance: Reassign Orphaned Claims (`TD-05`)
+
+Claims created before `DEC-02 v2.0` can name one account as both requester and assigned reviewer. No
+caller can decide such a claim: `BR-01` refuses the owner and `BR-05` refuses everybody else. New
+claims cannot reach this state, so this command exists only to correct rows that predate the rule.
+
+```bash
+# Report what would change, writing nothing
+npm run db:fix-orphans -- --operator=<userId> --dry-run
+
+# Apply the correction
+npm run db:fix-orphans -- --operator=<userId>
+```
+
+`--operator` is required and is recorded as the actor on every `REASSIGN` audit row, so the trail
+names the person who ran the correction. `--requests=<id,id>` limits the run to named claims and
+`--candidates=<id,id>` limits which reviewers may receive them. The command acts on the database
+that `DATABASE_URL` names, so read that value before running: correcting the deployed rows means
+pointing it at the deployed database, not the local one. Always run `--dry-run` first and read its
+report before applying. See
+[`docs/sprints/sprint-3/TD-05-orphaned-claims.md`](docs/sprints/sprint-3/TD-05-orphaned-claims.md).
+
 ---
 
 ## Test Accounts (Seeded Synthetic Accounts)
@@ -86,7 +108,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 ## Running Automated Tests
 
 ```bash
-# Run unit & API integration tests (112 tests in 15 files)
+# Run unit & API integration tests (123 tests in 16 files)
 npm test
 
 # Run Playwright End-to-End tests
