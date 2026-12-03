@@ -67,11 +67,7 @@ export default function ReportsPage() {
   const [exportDepartment, setExportDepartment] = useState('');
   const [exportingFormat, setExportingFormat] = useState<'csv' | 'json' | null>(null);
   const [exportError, setExportError] = useState<string | null>(null);
-  const [knownDepartments, setKnownDepartments] = useState<string[]>([
-    'Engineering',
-    'Marketing',
-    'Management',
-  ]);
+  const [knownDepartments, setKnownDepartments] = useState<string[]>([]);
 
   const fetchReports = useCallback(async () => {
     setLoading(true);
