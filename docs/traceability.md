@@ -24,7 +24,7 @@ Traceability runs bidirectionally to ensure full alignment between product scope
 | `in-progress` | Implementation or code review currently active on a dedicated feature branch. |
 | `planned` | Allocated to a sprint; criteria and schema will be elaborated as that increment starts. |
 
-> **Note on Test Counts:** On `main` (Release `v0.3.0`, commit `e75a306`), the regression test suite stands at **112/112 passing tests across 15 test files**. `F-05` contributed 11 of those and `F-06` a further 14, each added as its own suite. The 87/87 across 13 files quoted before `F-05` merged was the Sprint 1 and `F-08` baseline both were measured against.
+> **Note on Test Counts:** On `main` (Release `v0.3.0`, commit `e75a306`), the regression test suite stands at **112/112 passing tests across 15 test files**. `F-05` contributed 11 of those and `F-06` a further 14, each added as its own suite. The `TD-05` correction (`PR #63`) added a further 11 in one suite (`123/123` across 16 files). `F-09` (`PR #66`) adds 10 across `tests/unit/csv.test.ts` and `tests/api/reports-export.test.ts`, and `F-10` (Issue #50) adds 18 across five suites, bringing the figure to **151/151 passing tests across 23 test files**. `F-10` also adds three Playwright cases in `tests/e2e/viewport-audit.spec.ts`, which `npm test` does not count because `vitest.config.ts` excludes `tests/e2e`; they run under `npm run test:e2e` and on every pull request in CI. The 87/87 across 13 files quoted before `F-05` merged was the Sprint 1 and `F-08` baseline both were measured against.
 
 ---
 
@@ -43,7 +43,7 @@ Traceability runs bidirectionally to ensure full alignment between product scope
 | `FR-07` Second stage approval for high amounts | `F-06` | 2 | `AC-60` .. `AC-69` | `TEST-60` .. `TEST-69`, plus `TEST-60b`, `TEST-62b`, `TEST-66b`, `TEST-67b` | `verified` (14 tests pass in `tests/api/requests-second-approval.test.ts`; `TEST-69b` is the manual interface check the contract specifies; threshold strictly `> 50,000.00 THB` under `DEC-08`) |
 | `FR-08` Multi-criteria search, filter, and pagination | `F-07` | 2 | `AC-70` .. `AC-77` | `TEST-70` .. `TEST-76b`, `TEST-78`, `TEST-79` | `verified` (10/10 tests pass; UI filters verified, PR #41, #44) |
 | `FR-09` Department expense summaries and analytics | `F-08` | 3 | `AC-80` .. `AC-86` | `TEST-80` .. `TEST-85` | `verified` (6/6 tests pass; interactive UI dashboard at `/reports`; enforces `SR-04` Decimal accumulation, PR #46) |
-| `FR-10` Financial report export (CSV/JSON) | `F-09` | 3 | `AC-90` .. `AC-95` | `TEST-90` .. `TEST-95` | `specified` (Contract committed in `docs/sprints/sprint-3/F-09-financial-export.md`) |
+| `FR-10` Financial report export (CSV/JSON) | `F-09` | 3 | `AC-90` .. `AC-96` | `TEST-90` .. `TEST-96` | `verified` (10 tests pass across `tests/unit/csv.test.ts` and `tests/api/reports-export.test.ts`; export UI controls on `/reports`, PR #66) |
 
 ### 2.2 Business Rules
 
@@ -59,7 +59,7 @@ Traceability runs bidirectionally to ensure full alignment between product scope
 | `BR-07` Return requires explanatory reason | `F-05` | 2 | `AC-51`, `AC-52` | `TEST-51`, `TEST-52` | `verified` (both sides of the boundary are exercised: `TEST-51` at nine characters is refused, `TEST-52` at exactly ten is accepted. Approve and reject keep the 5 character rule) |
 | `BR-08` Resubmission authorization | `F-05` | 2 | `AC-55`, `AC-57` | `TEST-55`, `TEST-57` | `verified` (only the original requester may edit and resubmit, and both transitions are written to `ApprovalHistory`) |
 | `BR-09` Dual control threshold (> 50,000.00 THB) | `F-06` | 2 | `AC-60` .. `AC-63`, `AC-66`, `AC-67` | `TEST-60`, `TEST-60b`, `TEST-61`, `TEST-62`, `TEST-63`, `TEST-66`, `TEST-66b`, `TEST-67`, `TEST-67b` | `verified` (both sides of the boundary are exercised one satang apart, and the dual control refusals are 403 `FORBIDDEN` under the `DEC-06` order rather than a new error code) |
-| `BR-10` Financial export role restriction | `F-09` | 3 | `AC-91` | `TEST-91` | `specified` (Reviewer/Admin only; 403 on requester per `F-09-financial-export.md`) |
+| `BR-10` Financial export role restriction | `F-09` | 3 | `AC-91` | `TEST-91` | `verified` (Reviewer only; 403 `FORBIDDEN` on requester enforced and `DRAFT` excluded per `DEC-09` in `tests/api/reports-export.test.ts`, PR #66) |
 
 ### 2.3 Non-Functional Requirements & Cross-Cutting Responsibilities
 
@@ -68,7 +68,7 @@ Traceability runs bidirectionally to ensure full alignment between product scope
 | `NFR-01` Passwords hashed with bcrypt | `F-01` | 1 | `AC-01` .. `AC-04` | Automated test asserts `$2a$` or `$2b$` prefix | `verified` (112/112 suite) |
 | `NFR-02` Unauthenticated access refused | `SR-01` | 1 | `AC-23`, `AC-37`, `AC-80` | Automated tests verify 401 on protected routes | `verified` (112/112 suite) |
 | `NFR-03` List endpoints respond under 500ms | `F-03`, `F-07` | 1, 2 | `AC-29`, `AC-76b` | Vitest timer assertions against seeded DB | `verified` (112/112 suite) |
-| `NFR-04` Responsive layout (mobile/tablet/desktop) | `F-10` | 3 | `AC-104` | Tailwind viewport checks (375px, 768px, 1280px) | `specified` |
+| `NFR-04` Responsive layout (mobile/tablet/desktop) | `F-10` | 3 | `AC-105` | `verified` (`TEST-105` measures `scrollWidth` against `clientWidth` on five screens at 375px, 768px and 1280px, and files the screenshots it asserts on) |
 | `NFR-05` Sub-second aggregated analytics | `F-08` | 3 | `AC-86` | Vitest API execution time measured at 225ms | `verified` (PR #46) |
 | `SR-01` Auth check order (401 -> 404 -> 403 -> 400) | Core | 1 | `AC-38` | Proven by `TEST-38`, `TEST-33b`, `TEST-34b` | `verified` (Universal guard ordering) |
 | `SR-02` Standard error envelope | Core | 1 | All negative AC | `{ success: false, error: { message, code } }` | `verified` (Universal error schema) |
@@ -214,25 +214,67 @@ Traceability runs bidirectionally to ensure full alignment between product scope
 | `AC-86` Interactive analytics dashboard at `/reports` with KPI cards and breakdowns | Manual UI Check | UI | Browser verification at `/reports` | `verified` |
 
 #### `F-09` Financial Report Export (CSV/JSON) (KaiDaoMuKrobb)
-*Specification: `docs/sprints/sprint-3/F-09-financial-export.md` (Issue #49)*
+*Specification: `docs/sprints/sprint-3/F-09-financial-export.md` (Issue #49). Implementation: PR #66*
 | AC | Test ID | Level | Target Test File | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| `AC-90` Export endpoint produces compliant CSV format with headers | `TEST-90` | API | `tests/api/reports-export.test.ts` | `specified` |
-| `AC-91` Requester access refused with 403 FORBIDDEN (BR-10) | `TEST-91` | API | `tests/api/reports-export.test.ts` | `specified` |
-| `AC-92` Date range filtering strictly scopes exported rows | `TEST-92` | API | `tests/api/reports-export.test.ts` | `specified` |
-| `AC-93` Department query parameter limits export scope | `TEST-93` | API | `tests/api/reports-export.test.ts` | `specified` |
-| `AC-94` CSV content escaping handles commas and quotes safely | `TEST-94` | API | `tests/api/reports-export.test.ts` | `specified` |
-| `AC-95` Content-Disposition header specifies filename with timestamp | `TEST-95` | API | `tests/api/reports-export.test.ts` | `specified` |
+| `AC-90` Unauthenticated export attempt returns 401 UNAUTHENTICATED | `TEST-90` | API | `tests/api/reports-export.test.ts` | `verified` |
+| `AC-91` Requester access refused with 403 FORBIDDEN (BR-10) | `TEST-91`, `TEST-91b` | API | `tests/api/reports-export.test.ts` (`DEC-06` 400 validation also covered) | `verified` |
+| `AC-92` Reviewer downloads CSV export with attachment headers | `TEST-92` | API | `tests/api/reports-export.test.ts` | `verified` |
+| `AC-93` Date range and department parameters strictly scope exported rows | `TEST-93` | API | `tests/api/reports-export.test.ts` | `verified` |
+| `AC-94` CSV RFC 4180 escaping & formula-injection neutralization handle commas, quotes, newlines, and leading operators | `TEST-94a`, `TEST-94b`, `TEST-94c` | Unit / API | `tests/unit/csv.test.ts`, `tests/api/reports-export.test.ts` | `verified` |
+| `AC-95` JSON export returns structured array with attachment header | `TEST-95` | API | `tests/api/reports-export.test.ts` | `verified` |
+| `AC-96` Zero matching records returns header-only CSV and empty JSON array | `TEST-96` | API | `tests/api/reports-export.test.ts` | `verified` |
 
-#### `F-10` Responsive UI & Hardening (siripitch-c)
-*Specification: `docs/sprints/sprint-3/F-10-responsive-hardening.md` (Issue #50)*
+#### `F-10` Hardening, Concurrency and Full Regression (siripitch-c)
+*Specification: `docs/sprints/sprint-3/F-10-hardening-regression.md` (Issue #50)*
+
+This table follows the acceptance criteria the contract states. The draft it replaces listed a
+different `AC-100` .. `AC-104` set and cited `F-10-responsive-hardening.md`, a file that was never
+committed; it was written before the contract was finalised and was never corrected. Where the two
+disagree the committed contract is authoritative, because that is the artefact the implementation
+and its tests were written against.
+
 | AC | Test ID | Level | Target Verification Method | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| `AC-100` Mobile viewport layout (375px) renders full workflow | Manual UI | UI | Chrome DevTools emulation | `specified` |
-| `AC-101` Tablet viewport layout (768px) maintains readability | Manual UI | UI | Chrome DevTools emulation | `specified` |
-| `AC-102` Double submission protection on review action buttons | `TEST-102` | UI | Component test (button disabled on click) | `specified` |
-| `AC-103` Accessible color contrast across all status badges | Manual UI | UI | Axe-core accessibility scan | `specified` |
-| `AC-104` Complete regression suite executes cleanly under CI | `TEST-104` | CI | GitHub Actions workflow | `specified` |
+| `AC-100` A double click on Submit dispatches exactly one create | `TEST-100`, `TEST-100b`, `TEST-100c` | UI | `tests/unit/double-submit.test.tsx` | `verified` |
+| `AC-101` A double click on a decision dispatches exactly one review | `TEST-101`, `TEST-101b`, `TEST-101c` | UI | `tests/unit/double-submit.test.tsx` | `verified` |
+| `AC-102` Concurrent decisions on one claim: only the first is written | `TEST-102`, `TEST-102b`, `TEST-102c` | API | `tests/api/review-concurrency.test.ts` | `verified` |
+| `AC-103` A render failure offers recovery rather than a blank screen | `TEST-103` .. `TEST-103d` | UI | `tests/unit/error-boundary.test.tsx` | `verified` |
+| `AC-104` Empty and loading states are distinct and announced | `TEST-104a` .. `TEST-104e`, carried by `TEST-28`, `TEST-28b` | UI | `tests/unit/loading-skeleton.test.tsx`, `tests/unit/reports-loading.test.tsx`, `tests/unit/dashboard-empty.test.tsx` | `verified` |
+| `AC-105` No horizontal overflow at 375px, 768px and 1280px | `TEST-105` | E2E / Manual UI | `tests/e2e/viewport-audit.spec.ts`, screenshots filed in `docs/evidence/ac-105/` | `verified` |
+| `AC-106` The full regression suite runs green | `TEST-106` | Suite | `npm test`, 151/151 across 23 files, and on every pull request in CI | `verified` |
+
+Section 2.1 item 6 of the contract is not an acceptance criterion but a pipeline requirement: the
+Playwright journeys in `tests/e2e/` now run on every pull request from `.github/workflows/ci-docker.yml`,
+against the built application rather than the development server.
+
+### 3.4 Sprint 3 Defect Corrections
+
+#### `TD-05` Orphaned Claim Reassignment (siripitch-c)
+*Specification: `docs/sprints/sprint-3/TD-05-orphaned-claims.md` (Issue #62)*
+
+Claims created before `DEC-02 v2.0` can name one account as both requester and assigned reviewer. The
+guard order then refuses every caller: step 3 answers 403 `SELF_APPROVAL` to the owner under `BR-01`,
+step 4 answers 403 `FORBIDDEN` to everyone else under `BR-05`. The cause is closed and these rows are
+the remainder. No route, guard or component is modified, which is why the two refusals below have to
+stay verified rather than change.
+
+The statuses below record the behaviour of the correction, proven by its suite. They do not say that
+`TD-05` is closed. Closing it also requires the correction to be run against the deployed rows and
+both claims to be carried to a terminal status through the ordinary review endpoint, which are items
+4 and 5 of the contract's definition of done. That run is recorded here when it happens.
+
+| AC | Test ID | Level | Target Verification Method | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| `AC-110` Both refusals hold and leave no side effect | `TEST-TD05-01`, `TEST-TD05-02` | API | `tests/api/orphaned-claim-reassignment.test.ts` | `verified` |
+| `AC-111` The entitled slot for the claim's stage is reassigned | `TEST-TD05-03`, `TEST-TD05-03b` | Unit | Correction over `SUBMITTED` and `PENDING_SECOND_APPROVAL` orphans | `verified` |
+| `AC-112` The reviewer named by the repair can decide the claim | `TEST-TD05-04` | API | Decision accepted with HTTP 200 after the repair | `verified` |
+| `AC-113` One `REASSIGN` row records the correction and its operator | `TEST-TD05-05` | Unit | `ApprovalHistory` read back after the repair (`SR-03`) | `verified` |
+| `AC-114` Claims out of scope and healthy claims are untouched | `TEST-TD05-06` | Unit | `DRAFT`, `RETURNED`, `APPROVED`, `REJECTED` and a healthy `SUBMITTED` claim | `verified` |
+| `AC-115` A dry run reports the repair and writes nothing | `TEST-TD05-07` | Unit | Report compared against unchanged rows | `verified` |
+| `AC-116` An orphan with no eligible candidate is reported, not forced | `TEST-TD05-08` | Unit | Candidate pool in which every member is excluded | `verified` |
+| `AC-117` The candidate chosen is reproducible, not order dependent | `TEST-TD05-09` | Unit | Two eligible candidates supplied in reverse order | `verified` |
+| `AC-118` A claim decided after the scan is reported, not overwritten (`BR-02`) | `TEST-TD05-10` | Unit | Conditional write driven from a row read before the claim changed | `verified` |
 
 ---
 
@@ -244,9 +286,9 @@ In accordance with Deliverable 2 §3.4 and §5, coverage distinguishes between *
 
 | Category | Total Defined | Contract Specified | Executed & Verified | Specification Coverage | Execution Coverage |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **Functional Requirements (FR)** | 10 | 10 | 9 (`FR-01` .. `FR-09`) | **100.0%** (10/10) | **90.0%** (9/10) |
-| **Business Rules (BR)** | 11 | 11 | 10 (`BR-01` .. `BR-09`) | **100.0%** (11/11) | **90.9%** (10/11) |
-| **Non-Functional Requirements (NFR)** | 5 | 5 | 4 (`NFR-01` .. `NFR-03`, `NFR-05`) | **100.0%** (5/5) | **80.0%** (4/5) |
+| **Functional Requirements (FR)** | 10 | 10 | 10 (`FR-01` .. `FR-10`) | **100.0%** (10/10) | **100.0%** (10/10) |
+| **Business Rules (BR)** | 11 | 11 | 11 (`BR-01` .. `BR-10`) | **100.0%** (11/11) | **100.0%** (11/11) |
+| **Non-Functional Requirements (NFR)** | 5 | 5 | 5 (`NFR-01` .. `NFR-05`) | **100.0%** (5/5) | **100.0%** (5/5) |
 | **System Responsibilities (SR)** | 5 | 5 | 5 (`SR-01` .. `SR-05`) | **100.0%** (5/5) | **100.0%** (5/5) |
 
 ### 4.2 Explicit Coverage Gaps & Deferred Verification
@@ -255,9 +297,7 @@ The following requirements have complete specifications committed in repository 
 
 | Requirement | Feature | Owner | Target Test Suite | Scheduled Milestone |
 | :--- | :--- | :--- | :--- | :--- |
-| `FR-10` Financial report export (CSV) | `F-09` | `KaiDaoMuKrobb` | `tests/api/reports-export.test.ts` (`TEST-90` .. `TEST-95`) | Sprint 3 Candidate |
-| `BR-10` Financial export role restriction (Reviewer only) | `F-09` | `KaiDaoMuKrobb` | `tests/api/reports-export.test.ts` (`TEST-91`) | Sprint 3 Candidate |
-| `NFR-04` Responsive layout (mobile/tablet/desktop) | `F-10` | `siripitch-c` | Chrome DevTools viewport audit (`AC-100` .. `AC-101`) | Sprint 3 Candidate |
+| `TD-05` Orphaned claim correction applied to the deployed database | `TD-05` | `siripitch-c` | `npm run db:fix-orphans` run as a Cloud Run job after the `v1.0.0` release, then both claims carried to a terminal status through the review endpoint | `v1.0.0` Release |
 
 ---
 
@@ -273,6 +313,8 @@ This register records every agreed scope modification, technical architectural d
 | 24 Nov 2026 | `DEC-02 v2.0` | Invariant Fix | **Refusal of Self-Assignment at Submission:** Submission with requester as assigned reviewer is refused with HTTP 400 `SELF_ASSIGNMENT`. Resolves Lab 6 UAT finding K-2 (orphan claim lock). | Approved by Course TA, Issue #39, PR #40, #42, #44 |
 | 26 Nov 2026 | `DEF-01` | Controlled Defect | **Controlled Boundary Enforcement:** Line item amounts capped at 100,000.00 THB maximum boundary. Tested and proven via `TEST-11b`. | PR #38 |
 | 27 Nov 2026 | `DEC-08` | Scope Revision | **BR-09 Dual Control Approval Threshold Calibration:** Calibrated high-value approval threshold to strictly `> 50,000.00 THB` (initial 10,000.00 THB was a Sprint 1 placeholder example). Ordinary operating expenditures (routine domestic travel, departmental supplies) routinely reach 10,000.00 to 50,000.00 THB; requiring dual executive approval for standard expenses creates an operational bottleneck without risk justification. Setting the threshold at `> 50,000.00 THB` enforces dual control for material non-routine expenditures while claims `<= 50,000.00 THB` complete review in a single stage. Status enum confirmed as `PENDING_SECOND_APPROVAL`. | Team Consultation, `docs/sprints/sprint-2/F-06-second-approval.md` |
+| 01 Dec 2026 | `TD-05` | Defect Correction | **Orphaned Claim Reassignment:** Claims whose entitled reviewer slot is empty or holds their own requester are refused by every caller, because `BR-01` answers the owner and `BR-05` answers everyone else. Corrected by `scripts/reassign-orphaned-claims.ts`, a maintenance command that reassigns the slot for the claim's stage to an eligible reviewer and appends a `REASSIGN` row to `ApprovalHistory` so the correction is recorded rather than applied silently. No route, guard or component is modified: `DEC-02 v2.0` already closed the cause, and the two refusals remain verified by `TEST-TD05-01` and `TEST-TD05-02`. A Prisma migration was rejected as the wrong tool, since a row correction written as schema would run against every fresh database. The correction is specified and proven by `TEST-TD05-01` to `TEST-TD05-10`; applying it to the deployed rows is a separate recorded step. | Issue #62, `docs/sprints/sprint-3/TD-05-orphaned-claims.md` |
+| 03 Dec 2026 | `DEC-09` | Scope / Security Clarification | **Organization-Wide Role Scope for Financial Export (`FR-10` vs `BR-05`):** Row-level `BR-05` isolation restricts `/api/requests` and `/api/requests/:id` to the requester, assigned reviewer, or second reviewer. By contrast, financial reconciliation export (`GET /api/reports/export`) returns all qualifying organization-wide records to any `REVIEWER` under `BR-10` role control (`APPROVED` by default). To uphold `BR-05` privacy for unsubmitted claims, `DRAFT` is strictly excluded from exportable statuses (`400 VALIDATION_ERROR`). | PR #66, `docs/sprints/sprint-3/F-09-financial-export.md` |
 
 ---
 

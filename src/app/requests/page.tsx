@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import LoadingSkeleton from '@/components/LoadingSkeleton';
 import {
   Plus,
   FileText,
@@ -186,11 +187,13 @@ export default function RequestsPage() {
   };
 
   if (loading) {
+    // AC-104. A skeleton in the shape of the claim rows, rather than a spinner
+    // that says nothing about what is coming and then shifts the page when it
+    // arrives.
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600 mx-auto mb-3"></div>
-          <p className="text-sm text-slate-500 font-medium">Loading claims dashboard...</p>
+      <div className="min-h-screen bg-slate-50 p-6">
+        <div className="mx-auto max-w-5xl">
+          <LoadingSkeleton rows={5} label="Loading your claims" />
         </div>
       </div>
     );
@@ -201,14 +204,19 @@ export default function RequestsPage() {
       {/* Top Navigation */}
       <nav className="bg-white border-b border-slate-200 sticky top-0 z-10">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between h-16 items-center">
+          <div className="flex justify-between h-16 items-center gap-2">
             <div className="flex items-center gap-3">
               <div className="p-2 bg-blue-600 text-white rounded-xl shadow-sm">
                 <Receipt className="w-5 h-5" />
               </div>
               <div>
                 <span className="text-lg font-bold text-slate-900 tracking-tight">ExpenseFlow</span>
-                <span className="ml-2 text-xs font-semibold uppercase px-2 py-0.5 rounded bg-blue-50 text-blue-700">
+                {/* AC-105. Hidden below sm: the brand, this badge, the queue
+                    link and the sign out control together are wider than 375px,
+                    and the control that fell off the right edge was Sign out.
+                    The role is on screen again from 640px, and is never the
+                    only place it appears. */}
+                <span className="ml-2 hidden sm:inline text-xs font-semibold uppercase px-2 py-0.5 rounded bg-blue-50 text-blue-700">
                   {currentUser?.role === 'REVIEWER' ? 'Reviewer' : 'Requester'}
                 </span>
               </div>
@@ -220,8 +228,9 @@ export default function RequestsPage() {
                   href="/reviewer/dashboard"
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition"
                 >
-                  <ClipboardList className="w-3.5 h-3.5 text-indigo-600" />
-                  Review Queue
+                  <ClipboardList className="w-3.5 h-3.5 text-indigo-600" aria-hidden="true" />
+                  <span className="hidden sm:inline">Review Queue</span>
+                  <span className="sr-only sm:hidden">Review queue</span>
                 </Link>
               )}
               <div className="flex items-center gap-2 text-sm text-slate-700">
@@ -236,8 +245,9 @@ export default function RequestsPage() {
 
               <button
                 onClick={handleLogout}
-                className="p-2 text-slate-500 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition"
+                className="shrink-0 p-2 text-slate-500 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition"
                 title="Sign out"
+                aria-label="Sign out"
               >
                 <LogOut className="w-5 h-5" />
               </button>

@@ -83,7 +83,7 @@ model ApprovalHistory {
   actor      User           @relation("ActorActions", fields: [actorId], references: [id])
   fromStatus RequestStatus
   toStatus   RequestStatus
-  action     String         // SUBMIT, APPROVE, REJECT, RETURN, RESUBMIT, APPROVE_STAGE_1, APPROVE_STAGE_2
+  action     String         // SUBMIT, APPROVE, REJECT, RETURN, RESUBMIT, APPROVE_STAGE_1, APPROVE_STAGE_2, REASSIGN
   comment    String?
   createdAt  DateTime       @default(now())
 

@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { demoPassword } from './credentials';
 
 /**
  * TEST-E2E-02 — the reviewer inspection and approval journey from agreement
@@ -10,7 +11,7 @@ import { test, expect } from '@playwright/test';
  * TEST-E2E-01 having run before it. Playwright orders spec files
  * alphabetically, so approval-journey runs first and could not rely on it.
  */
-const DEMO_PASSWORD = process.env.DEMO_USER_PASSWORD || 'Password123!';
+const DEMO_PASSWORD = demoPassword();
 
 test.describe('E2E-02: Reviewer Inspection & Approval Journey', () => {
   test('Carol opens the request assigned to her and approves it', async ({ page }) => {

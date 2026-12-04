@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import LoadingSkeleton from '@/components/LoadingSkeleton';
 import {
   BarChart3,
   TrendingUp,
@@ -14,6 +15,9 @@ import {
   ChevronLeft,
   ShieldAlert,
   ArrowUpRight,
+  Download,
+  FileSpreadsheet,
+  FileJson,
 } from 'lucide-react';
 
 interface SummaryData {
@@ -59,6 +63,12 @@ export default function ReportsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [forbidden, setForbidden] = useState(false);
+  const [exportFrom, setExportFrom] = useState('');
+  const [exportTo, setExportTo] = useState('');
+  const [exportDepartment, setExportDepartment] = useState('');
+  const [exportingFormat, setExportingFormat] = useState<'csv' | 'json' | null>(null);
+  const [exportError, setExportError] = useState<string | null>(null);
+  const [knownDepartments, setKnownDepartments] = useState<string[]>([]);
 
   const fetchReports = useCallback(async () => {
     setLoading(true);
@@ -105,6 +115,20 @@ export default function ReportsPage() {
             return;
           }
           await fetchReports();
+          try {
+            const revRes = await fetch('/api/reviewers');
+            if (revRes.ok) {
+              const revJson = await revRes.json();
+              const revDepts = (revJson.data?.reviewers || [])
+                .map((r: { department?: string }) => r.department)
+                .filter((d: unknown): d is string => typeof d === 'string' && d.trim().length > 0);
+              if (revDepts.length > 0) {
+                setKnownDepartments((prev) => Array.from(new Set([...prev, ...revDepts])));
+              }
+            }
+          } catch {
+            // Non-blocking fallback to baseline + summary departments
+          }
         }
       } catch {
         setError('Session check failed.');
@@ -113,6 +137,39 @@ export default function ReportsPage() {
     }
     init();
   }, [router, fetchReports]);
+
+  const handleExport = async (format: 'csv' | 'json') => {
+    setExportingFormat(format);
+    setExportError(null);
+    try {
+      const params = new URLSearchParams({ format });
+      if (exportFrom) params.set('from', exportFrom);
+      if (exportTo) params.set('to', exportTo);
+      if (exportDepartment) params.set('department', exportDepartment);
+
+      const res = await fetch(`/api/reports/export?${params.toString()}`);
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => null);
+        setExportError(errBody?.error?.message || 'Failed to export financial report.');
+        return;
+      }
+
+      const blob = await res.blob();
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      const stamp = new Date().toISOString().slice(0, 10);
+      link.href = url;
+      link.download = `expense-report-${stamp}.${format}`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+    } catch {
+      setExportError('Failed to download financial export.');
+    } finally {
+      setExportingFormat(null);
+    }
+  };
 
   const handleLogout = async () => {
     try {
@@ -149,6 +206,25 @@ export default function ReportsPage() {
             <ChevronLeft className="w-4 h-4" />
             Back to My Requests
           </Link>
+        </div>
+      </main>
+    );
+  }
+
+  // AC-104. Until the first answer arrives there is nothing to report on, and
+  // the panels below would otherwise render "No approved department claims
+  // found", telling a reviewer the company spent nothing while the request is
+  // still in flight. A refresh keeps the figures on screen instead, because by
+  // then there is something true to show.
+  if (loading && !data) {
+    return (
+      <main className="min-h-screen bg-slate-50 p-6">
+        <div className="mx-auto max-w-7xl space-y-6">
+          <LoadingSkeleton rows={2} label="Loading department analytics" testId="reports-loading" />
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <LoadingSkeleton rows={4} label="Loading spend by department" testId="reports-loading-department" />
+            <LoadingSkeleton rows={4} label="Loading spend by category" testId="reports-loading-category" />
+          </div>
         </div>
       </main>
     );
@@ -398,19 +474,108 @@ export default function ReportsPage() {
           </div>
         </div>
 
-        {/* Quick Link Banner */}
-        <div className="bg-indigo-50 border border-indigo-100 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs text-indigo-900">
-          <div>
-            <span className="font-bold">Next: Financial Export Feature (F-09)</span>
-            <p className="text-indigo-700 mt-0.5">CSV/JSON export of verified claims is scheduled under Sprint 3 contract specification.</p>
+        {/* Financial Report Export Controls (F-09 / FR-10 / BR-10) */}
+        <section className="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <div className="rounded-lg bg-indigo-50 p-2 text-indigo-600">
+                <Download className="w-4 h-4" />
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-slate-900">Financial Report Export (F-09)</h3>
+                <p className="text-xs text-slate-500">
+                  Download verified approved expense records as RFC 4180 CSV or JSON (FR-10 / BR-10).
+                </p>
+              </div>
+            </div>
+            <Link
+              href="/reviewer/dashboard"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition"
+            >
+              Reviewer Queue <ArrowUpRight className="w-3.5 h-3.5" />
+            </Link>
           </div>
-          <Link
-            href="/reviewer/dashboard"
-            className="inline-flex items-center gap-1 font-semibold text-indigo-600 hover:text-indigo-800 transition"
-          >
-            Reviewer Queue <ArrowUpRight className="w-3.5 h-3.5" />
-          </Link>
-        </div>
+
+          {exportError && (
+            <div role="alert" className="p-3 bg-rose-50 border border-rose-200 text-rose-700 rounded-lg text-xs">
+              {exportError}
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+            <div>
+              <label htmlFor="export-from" className="block text-xs font-medium text-slate-600 mb-1">
+                From Date
+              </label>
+              <input
+                id="export-from"
+                type="date"
+                value={exportFrom}
+                onChange={(e) => setExportFrom(e.target.value)}
+                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-800 focus:border-indigo-500 focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="export-to" className="block text-xs font-medium text-slate-600 mb-1">
+                To Date
+              </label>
+              <input
+                id="export-to"
+                type="date"
+                value={exportTo}
+                onChange={(e) => setExportTo(e.target.value)}
+                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-800 focus:border-indigo-500 focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="export-department" className="block text-xs font-medium text-slate-600 mb-1">
+                Department
+              </label>
+              <select
+                id="export-department"
+                value={exportDepartment}
+                onChange={(e) => setExportDepartment(e.target.value)}
+                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-800 bg-white focus:border-indigo-500 focus:outline-none"
+              >
+                <option value="">All Departments</option>
+                {Array.from(
+                  new Set([
+                    ...knownDepartments,
+                    ...(data?.byDepartment.map((d) => d.department) || []),
+                  ])
+                )
+                  .sort()
+                  .map((dept) => (
+                    <option key={dept} value={dept}>
+                      {dept}
+                    </option>
+                  ))}
+              </select>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => handleExport('csv')}
+              disabled={exportingFormat !== null}
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50 text-xs font-semibold transition"
+            >
+              <FileSpreadsheet className="w-4 h-4" />
+              {exportingFormat === 'csv' ? 'Exporting CSV...' : 'Export CSV'}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleExport('json')}
+              disabled={exportingFormat !== null}
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 border border-slate-300 bg-white text-slate-700 rounded-lg hover:bg-slate-50 disabled:opacity-50 text-xs font-semibold transition"
+            >
+              <FileJson className="w-4 h-4" />
+              {exportingFormat === 'json' ? 'Exporting JSON...' : 'Export JSON'}
+            </button>
+          </div>
+        </section>
       </div>
     </main>
   );

@@ -115,3 +115,4 @@ Every requirement in `docs/srs.md` maps to exactly one feature. Nothing is unall
 | 24 Nov 2026 | `DEC-02 v2.0` | Refuse self-assignment at submission with HTTP 400 `SELF_ASSIGNMENT`. Resolves UAT finding K-2. | Issue #39, PR #40, PR #42, PR #44 |
 | 26 Nov 2026 | Boundary Fix | Enforce 100,000.00 THB maximum boundary on individual line items (`DEF-CONTROLLED-BOUNDARY-01`). | PR #38 |
 | 27 Nov 2026 | `DEC-08` | Finalize two-stage approval threshold at 50,000.00 THB for high-value claims (`F-06`). | `docs/sprints/sprint-2/F-06-second-approval.md` |
+| 03 Dec 2026 | `DEC-09` | Organization-wide financial export (`FR-10`) is governed by role under `BR-10` rather than row-level `BR-05`; `DRAFT` is excluded. | PR #66, `docs/sprints/sprint-3/F-09-financial-export.md` |

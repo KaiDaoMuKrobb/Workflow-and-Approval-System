@@ -44,9 +44,16 @@ export default function ReviewerQueue({ requests }: { requests: QueueRequest[] }
   }
 
   return (
-    <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+    // F-10 section 2.1 item 5. The height cap is what makes the sticky header
+    // below work at all. Setting overflow on one axis makes the other compute to
+    // auto, so this div is already the scroll container the header sticks
+    // inside. Without a cap the div simply grows to fit every row, never
+    // scrolls, and the header scrolls off the top of the window with the page.
+    <div className="max-h-[70vh] overflow-auto rounded-lg border border-slate-200 bg-white">
       <table className="min-w-full divide-y divide-slate-200 text-sm">
-        <thead className="bg-slate-50">
+        {/* The header stays put while a long queue is scrolled, so the column a
+            figure belongs to is still readable at the bottom of the table. */}
+        <thead className="sticky top-0 z-10 bg-slate-50">
           <tr>
             <th scope="col" className="px-4 py-3 text-left font-semibold text-slate-600">Request</th>
             <th scope="col" className="px-4 py-3 text-left font-semibold text-slate-600">Title</th>
