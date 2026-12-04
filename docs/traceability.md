@@ -259,10 +259,11 @@ step 4 answers 403 `FORBIDDEN` to everyone else under `BR-05`. The cause is clos
 the remainder. No route, guard or component is modified, which is why the two refusals below have to
 stay verified rather than change.
 
-The statuses below record the behaviour of the correction, proven by its suite. They do not say that
-`TD-05` is closed. Closing it also requires the correction to be run against the deployed rows and
-both claims to be carried to a terminal status through the ordinary review endpoint, which are items
-4 and 5 of the contract's definition of done. That run is recorded here when it happens.
+The statuses below record the behaviour of the correction, proven by its suite. They do not say on
+their own that `TD-05` is closed. Closing it also required the correction to be run against the
+deployed rows and both claims to be carried to a terminal status through the ordinary review
+endpoint, which are items 4 and 5 of the contract's definition of done. Both were done on the
+`v1.0.0` release and are recorded in the second table below.
 
 | AC | Test ID | Level | Target Verification Method | Status |
 | :--- | :--- | :--- | :--- | :--- |
@@ -275,6 +276,19 @@ both claims to be carried to a terminal status through the ordinary review endpo
 | `AC-116` An orphan with no eligible candidate is reported, not forced | `TEST-TD05-08` | Unit | Candidate pool in which every member is excluded | `verified` |
 | `AC-117` The candidate chosen is reproducible, not order dependent | `TEST-TD05-09` | Unit | Two eligible candidates supplied in reverse order | `verified` |
 | `AC-118` A claim decided after the scan is reported, not overwritten (`BR-02`) | `TEST-TD05-10` | Unit | Conditional write driven from a row read before the claim changed | `verified` |
+
+The deployed run, which completes items 4, 5 and 6 of the definition of done. Every step below ran
+against the `v1.0.0` release on Cloud Run revision `expenseflow-00010-n8r`:
+
+| Step | Evidence | Result |
+| :--- | :--- | :--- |
+| Dry run over every claim | Job execution `expenseflow-migrate-qzn62`, 4 Dec 2026 | 15 claims examined, 2 reported repairable, nothing written. `AC-115` on live rows |
+| The two claims read before the correction | Job execution `expenseflow-migrate-xt8x2` | Each holds the same account as `requesterId` and `assignedReviewerId`, `secondReviewerId` null, status `SUBMITTED`, total 100.00 THB. The stuck condition of section 2.1 of the contract, on live rows |
+| Correction scoped to those two claims | Job execution `expenseflow-migrate-lgfxf`, run with `--operator`, `--requests` and `--candidates` | 2 examined, 2 repaired, the first stage slot moved from the requester to `Carol Manager`. `AC-111` on live rows |
+| `ApprovalHistory` read back | Job execution `expenseflow-migrate-llmtz` | Exactly one `REASSIGN` row per claim, its actor the operator supplied at run time, `SUBMITTED` on both sides, its comment naming `TD-05` and the reviewer. `AC-113` on live rows |
+| Both claims decided through the ordinary review endpoint | `EXP-2026-0006` and `EXP-2026-0010` approved by `Carol Manager`, 5 Dec 2026 | Both reached `APPROVED`. The decision `AC-110` proves impossible before the correction is possible after it. `AC-112` on live rows |
+
+`TD-05` is closed.
 
 ---
 
@@ -293,11 +307,10 @@ In accordance with Deliverable 2 §3.4 and §5, coverage distinguishes between *
 
 ### 4.2 Explicit Coverage Gaps & Deferred Verification
 
-The following requirements have complete specifications committed in repository contracts, but their automated verification is deferred to upcoming sprint milestones:
-
-| Requirement | Feature | Owner | Target Test Suite | Scheduled Milestone |
-| :--- | :--- | :--- | :--- | :--- |
-| `TD-05` Orphaned claim correction applied to the deployed database | `TD-05` | `siripitch-c` | `npm run db:fix-orphans` run as a Cloud Run job after the `v1.0.0` release, then both claims carried to a terminal status through the review endpoint | `v1.0.0` Release |
+No verification remains deferred. The one entry this table carried, applying the `TD-05` correction
+to the deployed database, was completed on the `v1.0.0` release: the correction ran as a Cloud Run
+job on 4 December 2026 and both affected claims were decided through the ordinary review endpoint on
+5 December 2026. Section 3 records that run, its job executions and its results.
 
 ---
 
@@ -313,7 +326,7 @@ This register records every agreed scope modification, technical architectural d
 | 24 Nov 2026 | `DEC-02 v2.0` | Invariant Fix | **Refusal of Self-Assignment at Submission:** Submission with requester as assigned reviewer is refused with HTTP 400 `SELF_ASSIGNMENT`. Resolves Lab 6 UAT finding K-2 (orphan claim lock). | Approved by Course TA, Issue #39, PR #40, #42, #44 |
 | 26 Nov 2026 | `DEF-01` | Controlled Defect | **Controlled Boundary Enforcement:** Line item amounts capped at 100,000.00 THB maximum boundary. Tested and proven via `TEST-11b`. | PR #38 |
 | 27 Nov 2026 | `DEC-08` | Scope Revision | **BR-09 Dual Control Approval Threshold Calibration:** Calibrated high-value approval threshold to strictly `> 50,000.00 THB` (initial 10,000.00 THB was a Sprint 1 placeholder example). Ordinary operating expenditures (routine domestic travel, departmental supplies) routinely reach 10,000.00 to 50,000.00 THB; requiring dual executive approval for standard expenses creates an operational bottleneck without risk justification. Setting the threshold at `> 50,000.00 THB` enforces dual control for material non-routine expenditures while claims `<= 50,000.00 THB` complete review in a single stage. Status enum confirmed as `PENDING_SECOND_APPROVAL`. | Team Consultation, `docs/sprints/sprint-2/F-06-second-approval.md` |
-| 01 Dec 2026 | `TD-05` | Defect Correction | **Orphaned Claim Reassignment:** Claims whose entitled reviewer slot is empty or holds their own requester are refused by every caller, because `BR-01` answers the owner and `BR-05` answers everyone else. Corrected by `scripts/reassign-orphaned-claims.ts`, a maintenance command that reassigns the slot for the claim's stage to an eligible reviewer and appends a `REASSIGN` row to `ApprovalHistory` so the correction is recorded rather than applied silently. No route, guard or component is modified: `DEC-02 v2.0` already closed the cause, and the two refusals remain verified by `TEST-TD05-01` and `TEST-TD05-02`. A Prisma migration was rejected as the wrong tool, since a row correction written as schema would run against every fresh database. The correction is specified and proven by `TEST-TD05-01` to `TEST-TD05-10`; applying it to the deployed rows is a separate recorded step. | Issue #62, `docs/sprints/sprint-3/TD-05-orphaned-claims.md` |
+| 01 Dec 2026 | `TD-05` | Defect Correction | **Orphaned Claim Reassignment:** Claims whose entitled reviewer slot is empty or holds their own requester are refused by every caller, because `BR-01` answers the owner and `BR-05` answers everyone else. Corrected by `scripts/reassign-orphaned-claims.ts`, a maintenance command that reassigns the slot for the claim's stage to an eligible reviewer and appends a `REASSIGN` row to `ApprovalHistory` so the correction is recorded rather than applied silently. No route, guard or component is modified: `DEC-02 v2.0` already closed the cause, and the two refusals remain verified by `TEST-TD05-01` and `TEST-TD05-02`. A Prisma migration was rejected as the wrong tool, since a row correction written as schema would run against every fresh database. The correction is specified and proven by `TEST-TD05-01` to `TEST-TD05-10`; applying it to the deployed rows was a separate step, completed on the `v1.0.0` release and recorded in section 3. | Issue #62, `docs/sprints/sprint-3/TD-05-orphaned-claims.md` |
 | 03 Dec 2026 | `DEC-09` | Scope / Security Clarification | **Organization-Wide Role Scope for Financial Export (`FR-10` vs `BR-05`):** Row-level `BR-05` isolation restricts `/api/requests` and `/api/requests/:id` to the requester, assigned reviewer, or second reviewer. By contrast, financial reconciliation export (`GET /api/reports/export`) returns all qualifying organization-wide records to any `REVIEWER` under `BR-10` role control (`APPROVED` by default). To uphold `BR-05` privacy for unsubmitted claims, `DRAFT` is strictly excluded from exportable statuses (`400 VALIDATION_ERROR`). | PR #66, `docs/sprints/sprint-3/F-09-financial-export.md` |
 
 ---
