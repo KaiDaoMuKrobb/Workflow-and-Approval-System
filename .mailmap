@@ -1,0 +1,6 @@
+# Canonical identity for every commit author in this repository.
+# Both students committed from more than one machine or client during the
+# project, so the same person appears under several names and addresses in the
+# raw history. These lines map each of those to the student who made the commit.
+Pattarawadee Thanapoomthakul <sunpooklook2225@gmail.com> <122153351+KaiDaoMuKrobb@users.noreply.github.com>
+Pattarawadee Thanapoomthakul <sunpooklook2225@gmail.com> Student A <studenta@cpe334.local>
