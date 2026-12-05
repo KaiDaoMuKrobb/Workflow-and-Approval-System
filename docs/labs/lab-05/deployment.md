@@ -1,4 +1,4 @@
-# ExpenseFlow — deployment
+# ExpenseFlow: deployment
 
 How to build, run, test and release ExpenseFlow, and how to find out which
 commit is currently serving traffic. Someone who has never seen this repository
@@ -162,15 +162,15 @@ python3 -m unittest discover -s deploy/tests -p 'test_smoke.py'
 | Region | `asia-southeast1` |
 | Artifact Registry repository | `expenseflow` |
 | Image | `asia-southeast1-docker.pkg.dev/cpe334-sec31-expenseflow/expenseflow/expenseflow` |
-| Cloud SQL instance | `expenseflow-pg` — PostgreSQL 16, Enterprise, `db-f1-micro`, 10 GB SSD, storage auto-increase **off**, daily backup at 03:00 |
+| Cloud SQL instance | `expenseflow-pg`, PostgreSQL 16, Enterprise, `db-f1-micro`, 10 GB SSD, storage auto-increase **off**, daily backup at 03:00 |
 | Database and user | `expenseflow` / `expenseflow` |
-| Cloud Run service | `expenseflow` — public, 512 MiB, 1 vCPU, port 3000, min 0 and max 3 instances |
-| Cloud Run job | `expenseflow-migrate` — runs `prisma migrate deploy && npm run db:seed` |
-| Runtime service account | `expenseflow-runner@…` — only `roles/cloudsql.client` |
-| Deployer service account | `github-deployer@…` — Artifact Registry Writer, Cloud Build Editor, Cloud Run Developer |
+| Cloud Run service | `expenseflow`, public, 512 MiB, 1 vCPU, port 3000, min 0 and max 3 instances |
+| Cloud Run job | `expenseflow-migrate`, runs `prisma migrate deploy && npm run db:seed` |
+| Runtime service account | `expenseflow-runner@…`, only `roles/cloudsql.client` |
+| Deployer service account | `github-deployer@…`, Artifact Registry Writer, Cloud Build Editor, Cloud Run Developer |
 | Secrets | `expenseflow-database-url`, `expenseflow-jwt-secret`, `expenseflow-demo-password` |
 | GitHub environment | `demo`, deployments allowed from `main` only |
-| GitHub ruleset | `protect-main` — pull request with 1 approval, required check `test-and-docker`, strict up-to-date branches, no force push, no deletion |
+| GitHub ruleset | `protect-main`, pull request with 1 approval, required check `test-and-docker`, strict up-to-date branches, no force push, no deletion |
 
 Secret access is granted per secret to the two service accounts, never
 project-wide.
@@ -269,7 +269,7 @@ written down here with the reason. There are three.
 **Sessions are a stateless JWT, not rows in the database.** The recommendation
 is to keep sessions in the database rather than in the container. ExpenseFlow
 signs a JWT with `JWT_SECRET` and stores it in an HttpOnly cookie named
-`expense_session`, so there is no session store at all — nothing is kept in the
+`expense_session`, so there is no session store at all, nothing is kept in the
 container either, and the only state the application has is in Cloud SQL. The
 point of the recommendation, that a restart or a redeploy must not lose
 anything, still holds: a new revision keeps every signed-in user signed in,

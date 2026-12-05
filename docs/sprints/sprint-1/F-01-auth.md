@@ -3,7 +3,7 @@
 **Sprint:** Sprint 1  
 **Owner:** KaiDaoMuKrobb  
 **Reviewer:** siripitch-c  
-**Status:** Specified & Ready for Review  
+**Status:** Verified and released in `v0.1.0` (commit `3cd8c45`); carried unchanged into `v1.0.0` (`dab5f19`)  
 
 ---
 

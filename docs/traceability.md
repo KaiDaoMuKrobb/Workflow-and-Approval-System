@@ -1,6 +1,6 @@
 # Requirements Traceability Matrix
 
-> **Deliverable 2: Sprint 2 Completion and Sprint 3 Progress**  
+> **Final Delivery: complete product, release `v1.0.0` at commit `dab5f19`**  
 > **Authors:** Pattarawadee Thanapoomthakul (67070503435), Siripitch Chaiyabutra (67070503440)  
 > **Repository path:** `docs/traceability.md`  
 > **Companion documents:** `docs/features.md` (feature definitions), `docs/srs.md` (requirements specification), `docs/system-sds.md` (software design)
@@ -11,10 +11,10 @@
 
 Traceability runs bidirectionally to ensure full alignment between product scope and code:
 
-1. **Forward Traceability (§2):** Maps every functional requirement, business rule, and non-functional requirement to the feature that delivers it, the allocated sprint, acceptance criteria, test specifications, and verified status.
-2. **Backward Traceability (§3):** Maps individual numbered acceptance criteria to executable test suites, test files, assertion levels, and current execution results.
-3. **Coverage & Gaps Analysis (§4):** Distinguishes specification coverage from test execution coverage, explicitly disclosing deferred verification for subsequent increments.
-4. **Change Register (§5):** Chronological log of approved scope revisions, technical decisions, and bug-fix invariants.
+1. **Forward Traceability (section 2):** Maps every functional requirement, business rule, and non-functional requirement to the feature that delivers it, the allocated sprint, acceptance criteria, test specifications, and verified status.
+2. **Backward Traceability (section 3):** Maps individual numbered acceptance criteria to executable test suites, test files, assertion levels, and current execution results.
+3. **Coverage & Gaps Analysis (section 4):** Distinguishes specification coverage from test execution coverage, explicitly disclosing deferred verification for subsequent increments.
+4. **Change Register (section 5):** Chronological log of approved scope revisions, technical decisions, and bug-fix invariants.
 
 ### 1.1 Status Vocabulary
 | Status | Definition |
@@ -24,7 +24,7 @@ Traceability runs bidirectionally to ensure full alignment between product scope
 | `in-progress` | Implementation or code review currently active on a dedicated feature branch. |
 | `planned` | Allocated to a sprint; criteria and schema will be elaborated as that increment starts. |
 
-> **Note on Test Counts:** On `main` (Release `v0.3.0`, commit `e75a306`), the regression test suite stands at **112/112 passing tests across 15 test files**. `F-05` contributed 11 of those and `F-06` a further 14, each added as its own suite. The `TD-05` correction (`PR #63`) added a further 11 in one suite (`123/123` across 16 files). `F-09` (`PR #66`) adds 10 across `tests/unit/csv.test.ts` and `tests/api/reports-export.test.ts`, and `F-10` (Issue #50) adds 18 across five suites, bringing the figure to **151/151 passing tests across 23 test files**. `F-10` also adds three Playwright cases in `tests/e2e/viewport-audit.spec.ts`, which `npm test` does not count because `vitest.config.ts` excludes `tests/e2e`; they run under `npm run test:e2e` and on every pull request in CI. The 87/87 across 13 files quoted before `F-05` merged was the Sprint 1 and `F-08` baseline both were measured against.
+> **Note on Test Counts:** At the assessed release `v1.0.0` (commit `dab5f19`) the regression suite stands at **151 of 151 passing across 23 test files**, with nothing skipped. The figure quoted in each row below is the suite size at the moment that requirement was verified, which is why earlier rows cite smaller totals; the progression is set out here. On `main` at release `v0.3.0` (commit `e75a306`) the suite stood at **112/112 passing tests across 15 test files**. `F-05` contributed 11 of those and `F-06` a further 14, each added as its own suite. The `TD-05` correction (`PR #63`) added a further 11 in one suite (`123/123` across 16 files). `F-09` (`PR #66`) adds 10 across `tests/unit/csv.test.ts` and `tests/api/reports-export.test.ts`, and `F-10` (Issue #50) adds 18 across five suites, bringing the figure to **151/151 passing tests across 23 test files**. `F-10` also adds three Playwright cases in `tests/e2e/viewport-audit.spec.ts`, which `npm test` does not count because `vitest.config.ts` excludes `tests/e2e`; they run under `npm run test:e2e` and on every pull request in CI. The 87/87 across 13 files quoted before `F-05` merged was the Sprint 1 and `F-08` baseline both were measured against.
 
 ---
 
@@ -310,7 +310,7 @@ against the `v1.0.0` release on Cloud Run revision `expenseflow-00010-n8r`:
 
 ### 4.1 Specification vs Verification Coverage
 
-In accordance with Deliverable 2 §3.4 and §5, coverage distinguishes between **Specification Coverage** (requirements mapped to formal contracts) and **Execution Coverage** (requirements proven by executed, passing automated test suites).
+In accordance with Deliverable 2 section 3.4 and section 5, coverage distinguishes between **Specification Coverage** (requirements mapped to formal contracts) and **Execution Coverage** (requirements proven by executed, passing automated test suites).
 
 | Category | Total Defined | Contract Specified | Executed & Verified | Specification Coverage | Execution Coverage |
 | :--- | :---: | :---: | :---: | :---: | :---: |
