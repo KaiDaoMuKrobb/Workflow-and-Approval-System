@@ -1,22 +1,22 @@
 # Three-Sprint Plan
 
-> **Deliverable 1 — Part D** · Owner: **siripitch-c**
+> **Deliverable 1, Part D** · Owner: **siripitch-c**
 > Repository path: `docs/sprints/plan.md`
-> Product: ExpenseFlow — Corporate Expense Reimbursement System (Theme 5, Workflow and Approval)
+> Product: ExpenseFlow, Corporate Expense Reimbursement System (Theme 5, Workflow and Approval)
 
 ---
 
 ## 1. How the product is divided
 
-The product is delivered in three sprints. Sprint 1 proves the spine end to end — identity, one domain
+The product is delivered in three sprints. Sprint 1 proves the spine end to end: identity, one domain
 transaction, one enforced business rule and the authorization around them. Sprint 2 completes the workflow
 the stakeholder brief describes. Sprint 3 finishes the remaining features and hardens the whole product for
 release.
 
 | Sprint | Goal | Checkpoint |
 | :--- | :--- | :--- |
-| **1** | A small working slice: authentication, permissions, persistence, and one complete approval decision | **Deliverable 1 — 8 November 2026** |
-| **2** | The core expansion: return and resubmission, a second approval stage, and finding requests | **Deliverable 2 — 29 November 2026** |
+| **1** | A small working slice: authentication, permissions, persistence, and one complete approval decision | **Deliverable 1, 8 November 2026** |
+| **2** | The core expansion: return and resubmission, a second approval stage, and finding requests | **Deliverable 2, 29 November 2026** |
 | **3** | Remaining features, integration, failure handling, regression and release | Progress shown at **29 November**, complete by **13 December 2026** |
 
 The sprint allocation and the feature split recorded here were agreed by the pair before Sprint 1 work
@@ -25,7 +25,7 @@ repository as the Part D deliverable; it does not revise it.
 
 ---
 
-## 2. Sprint 1 — Working slice
+## 2. Sprint 1: Working slice
 
 **Goal.** A signed-in employee raises an expense request, submits it to a named reviewer, and that reviewer
 approves or rejects it with a reason that is permanently recorded. Every rule is enforced by the server, not
@@ -54,7 +54,7 @@ reporting, receipt attachments, deleting a request, and any rule based on `depar
 
 ---
 
-## 3. Sprint 2 — Core expansion
+## 3. Sprint 2: Core expansion
 
 **Goal.** Complete the approval workflow the stakeholder brief describes: a reviewer can send a request back
 for correction, large amounts need a second approver, and users can find a request among many.
@@ -80,7 +80,7 @@ candidate, with the Sprint 1 journey still passing unchanged.
 
 ---
 
-## 4. Sprint 3 — Completion and hardening
+## 4. Sprint 3: Completion and hardening
 
 **Goal.** Finish the reporting the brief asks for, then harden everything built so far.
 

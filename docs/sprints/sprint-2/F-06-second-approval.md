@@ -5,7 +5,7 @@
 > **Associated Requirements:** `FR-07`, `BR-09`
 > **Owner (Author):** Siripitch Chaiyabutra (`siripitch-c`)
 > **Reviewer:** Pattarawadee Thanapoomthakul (`KaiDaoMuKrobb`)
-> **Target Release:** Sprint 2 Candidate (`v0.3.0`)
+> **Released in:** `v0.3.0` (commit `e75a306`, 28 November 2026), verified
 > **Design Threshold:** `50,000.00 THB`, strict, recorded as `DEC-08`
 > **Tracking Issue:** #47
 

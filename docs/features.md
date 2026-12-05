@@ -1,6 +1,6 @@
 # Feature Inventory
 
-> **Deliverable 2: Sprint 2 Completion and Sprint 3 Progress**  
+> **Final Delivery: complete product, release `v1.0.0` at commit `dab5f19`**  
 > **Authors:** Pattarawadee Thanapoomthakul (67070503435), Siripitch Chaiyabutra (67070503440)  
 > **Repository path:** `docs/features.md`  
 > **Product:** ExpenseFlow: Corporate Expense Reimbursement System (Theme 5, Workflow and Approval)  
@@ -23,7 +23,7 @@ Ownership is recorded by GitHub handle so it matches author and reviewer names o
 
 A **feature** is a bounded unit of engineering work with one owner, one branch, and one engineering contract. Features are numbered `F-01` upward and identifiers never change once allocated.
 
-A **system responsibility** is behavior that applies universally across screens and endpoints: authorization ordering, error envelopes, audit history, and decimal precision. These are listed in §3.
+A **system responsibility** is behavior that applies universally across screens and endpoints: authorization ordering, error envelopes, audit history, and decimal precision. These are listed in section 3.
 
 ---
 
@@ -38,7 +38,7 @@ A **system responsibility** is behavior that applies universally across screens 
 | `F-03` | Reviewer dashboard and assigned view | Scoped request lists, detail view, read isolation, queue empty states | `FR-04`, `BR-05` (read), `NFR-03` | `F-01` | siripitch-c | `verified` (PR #11) |
 | `F-04` | Approval workflow and business rule guards | Approve/reject endpoints, decision reasons, self-approval prevention | `FR-05`, `BR-01`, `BR-02`, `BR-05` (decide) | `F-03` | siripitch-c | `verified` (PR #14) |
 
-### Sprint 2: Core Expansion Increments (Target v0.3.0)
+### Sprint 2: Core Expansion Increments (Released v0.3.0, Commit e75a306)
 
 | ID | Title | What it delivers | Requirements | Depends on | Owner | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -46,13 +46,13 @@ A **system responsibility** is behavior that applies universally across screens 
 | `F-06` | Second stage approval for high amounts | Claims > 50,000 THB require two distinct approvals; dual control segregation | `FR-07`, `BR-09` | `F-04` | siripitch-c | `verified` (14 tests pass, Issue #47) |
 | `F-07` | Multi-criteria search, filter, and pagination | Status, category, date, department filtering, text search, pagination | `FR-08` | `F-03` | KaiDaoMuKrobb | `verified` (PR #41, 10 tests passing, released) |
 
-### Sprint 3: Advanced Analytics & Hardening
+### Sprint 3: Advanced Analytics & Hardening (Released v1.0.0, Commit dab5f19)
 
 | ID | Title | What it delivers | Requirements | Depends on | Owner | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `F-08` | Department summaries and analytics | Aggregated spend by department, category percentage breakdown, monthly totals | `FR-09`, `NFR-05` | `F-04` | KaiDaoMuKrobb | `verified` (PR #46, 6/6 tests passing, UI dashboard ready) |
-| `F-09` | Financial report export | Reviewer exports reimbursement reports as CSV/JSON; requester access denied | `FR-10`, `BR-10` | `F-08` | KaiDaoMuKrobb | `specified` (Contract committed in sprint-3) |
-| `F-10` | Hardening and regression | Viewport responsiveness, duplicate-submit guards, complete regression suite | `NFR-01` .. `NFR-04` | all | siripitch-c | `specified` (Contract committed in sprint-3) |
+| `F-09` | Financial report export | Reviewer exports reimbursement reports as CSV/JSON; requester access denied | `FR-10`, `BR-10` | `F-08` | KaiDaoMuKrobb | `verified` (PR #66, 10 tests pass across `tests/unit/csv.test.ts` and `tests/api/reports-export.test.ts`) |
+| `F-10` | Hardening and regression | Viewport responsiveness, duplicate-submit guards, complete regression suite | `NFR-01` .. `NFR-04` | all | siripitch-c | `verified` (Issue #50, PR #67, 18 tests across five suites; full suite 151/151 across 23 files) |
 
 ---
 
@@ -83,7 +83,7 @@ Every requirement in `docs/srs.md` maps to exactly one feature. Nothing is unall
 | `FR-07` | `F-06` | 2 | yes (`verified`) |
 | `FR-08` | `F-07` | 2 | yes (`verified`) |
 | `FR-09` | `F-08` | 3 | yes (`verified`) |
-| `FR-10` | `F-09` | 3 | yes (`specified`) |
+| `FR-10` | `F-09` | 3 | yes (`verified`) |
 | `BR-01` | `F-04` | 1 | yes (`verified`) |
 | `BR-02` | `F-04` | 1 | yes (`verified`) |
 | `BR-03` | `F-02` | 1 | yes (`verified`) |
@@ -93,11 +93,11 @@ Every requirement in `docs/srs.md` maps to exactly one feature. Nothing is unall
 | `BR-07` | `F-05` | 2 | yes (`verified`) |
 | `BR-08` | `F-05` | 2 | yes (`verified`) |
 | `BR-09` | `F-06` | 2 | yes (`verified`) |
-| `BR-10` | `F-09` | 3 | yes (`specified`) |
+| `BR-10` | `F-09` | 3 | yes (`verified`) |
 | `NFR-01` | `F-01` | 1 | yes (`verified`) |
 | `NFR-02` | `F-01`, `SR-01` | 1 | yes (`verified`) |
 | `NFR-03` | `F-03` | 1 | yes (`verified`) |
-| `NFR-04` | `F-10` | 3 | yes (`specified`) |
+| `NFR-04` | `F-10` | 3 | yes (`verified`) |
 | `NFR-05` | `F-08` | 3 | yes (`verified`) |
 
 **Uncovered requirements:** None.  
@@ -116,3 +116,4 @@ Every requirement in `docs/srs.md` maps to exactly one feature. Nothing is unall
 | 26 Nov 2026 | Boundary Fix | Enforce 100,000.00 THB maximum boundary on individual line items (`DEF-CONTROLLED-BOUNDARY-01`). | PR #38 |
 | 27 Nov 2026 | `DEC-08` | Finalize two-stage approval threshold at 50,000.00 THB for high-value claims (`F-06`). | `docs/sprints/sprint-2/F-06-second-approval.md` |
 | 03 Dec 2026 | `DEC-09` | Organization-wide financial export (`FR-10`) is governed by role under `BR-10` rather than row-level `BR-05`; `DRAFT` is excluded. | PR #66, `docs/sprints/sprint-3/F-09-financial-export.md` |
+| 05 Dec 2026 | Documentation correction | `NFR-04` (responsive layout) and `NFR-05` (analytics latency) were in use from Sprint 3 in `docs/features.md`, `docs/traceability.md` and the `F-10` contract, but had never been written into `docs/srs.md` section 7. Both are now stated there with their measurable targets. No behaviour changed; the gap was that the requirement text was missing from the baseline it was already being verified against. | `docs/srs.md` section 7 |
