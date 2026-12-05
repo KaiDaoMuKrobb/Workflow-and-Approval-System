@@ -279,7 +279,7 @@ real run acts on.
 
 - **`AC-117` (The choice is reproducible):**
   *Given* an undecidable claim with two eligible candidates, supplied in the reverse of the order
-  section 4.2 fixes
+  Section 4.2 fixes
   *When* the correction runs
   *Then* the reviewer with the earlier `createdAt` is chosen, so the same database and the same
   claim always produce the same repair.

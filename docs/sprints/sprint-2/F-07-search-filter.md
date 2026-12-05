@@ -6,7 +6,7 @@
 > Repository path: `docs/sprints/sprint-2/F-07-search-filter.md`  
 > Reviewer: **siripitch-c (Siripitch Chaiyabutra)**  
 >
-> Written **before** implementation as mandated by Lab 7 §3.1 and Deliverable 2. Commit this specification before any implementation commit.
+> Written **before** implementation as mandated by Lab 7 section 3.1 and Deliverable 2. Commit this specification before any implementation commit.
 
 ---
 

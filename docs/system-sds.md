@@ -1,8 +1,8 @@
 # System-Level Software Design Specification (System-Level SDS)
 **Project:** Corporate Expense Reimbursement System (ExpenseFlow)  
-**Document Baseline:** Current system baseline maintained continuously from Deliverable 1 for Deliverable 2 submission  
+**Document Baseline:** Current system baseline maintained continuously from Deliverable 1 to the Final Delivery, release `v1.0.0` at commit `dab5f19`  
 **Theme:** Theme 5: Workflow and Approval System  
-**Document Status:** Approved Baseline (Sprint 1)  
+**Document Status:** Approved Baseline (Sprints 1 to 3)  
 **Author / Maintainer:** KaiDaoMuKrobb  
 **Reviewer:** siripitch-c  
 **Revisions:** `DEC-02` revised to v2.0 on 24 November 2026 under Issue #39, approved by the course TA before implementation. Sections 3.2, 4.2 and 4.3 carry the revision  
@@ -270,7 +270,7 @@ Every route handler executes an invariant 4-tier evaluation pipeline before acce
 DATABASE_URL="postgresql://postgres:postgres@localhost:5432/expenseflow?schema=public"
 
 # Authentication Secret
-JWT_SECRET="super-secret-jwt-key-for-development-cpe334"
+JWT_SECRET="replace-with-a-secure-secret-in-production"
 
 # Node Environment
 NODE_ENV="development"
