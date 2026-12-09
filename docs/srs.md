@@ -1,6 +1,6 @@
 # Software Requirements Specification (SRS)
 **Project:** Corporate Expense Reimbursement System (ExpenseFlow)  
-**Document Baseline:** Current system baseline maintained continuously from Deliverable 1 for Deliverable 2 submission  
+**Document Baseline:** Current system baseline maintained continuously from Deliverable 1 to the Final Delivery, release `v1.0.0` at commit `dab5f19`  
 **Theme:** Theme 5: Workflow and Approval System  
 **Document Status:** Approved Baseline (Sprints 1–3)  
 **Author / Maintainer:** KaiDaoMuKrobb  
@@ -142,6 +142,8 @@ All business rules are enforced exclusively at the **Application / Server Layer 
 | **`NFR-01`** | **Password Security** | All stored passwords must be hashed using `bcryptjs` with salt rounds $\ge 10$. Plaintext passwords must never appear in database records, HTTP responses, or server logs. | **Automated Unit / DB Test:** Query raw user record from database and assert the hash prefix is `$2a$` or `$2b$` and strictly not equal to the plaintext input. | Sprint 1 |
 | **`NFR-02`** | **Authentication Barrier & Data Isolation** | All protected endpoints accessed without an active session cookie must return **HTTP 401 Unauthorized** with zero private entity data returned. | **Automated API Integration Test:** Execute requests to all protected routes without cookies and assert HTTP status 401 and empty payload. | Sprint 1 |
 | **`NFR-03`** | **API Response Latency** | Request retrieval endpoints (`GET /api/requests` and `GET /api/requests/:id`) must respond within **500 ms** under seeded data. Database indexes on foreign keys ensure scalability. | **Automated Performance Test:** Measure response time of query endpoints in test runner following one warm-up cycle; assert duration < 500 ms. | Sprint 1 |
+| **`NFR-04`** | **Responsive Layout** | Every signed-in screen must render without page-level horizontal overflow at the three supported widths, **375 px, 768 px and 1280 px**, with no overlapping text. | **Automated End-to-End Test:** `tests/e2e/viewport-audit.spec.ts` compares `scrollWidth` against `clientWidth` on five screens at each width and files the screenshots it asserts on. | Sprint 3 |
+| **`NFR-05`** | **Analytics Response Latency** | The department analytics endpoint (`GET /api/reports/summary`) must respond in **under one second** on the seeded dataset. | **Automated Performance Test:** Measure the endpoint after one warm-up call and assert the duration is below 1000 ms; repeated against the deployed release in the post-deployment check. | Sprint 3 |
 
 ---
 

@@ -1,16 +1,17 @@
 # ExpenseFlow - Corporate Expense Reimbursement System
 
 [![Course](https://img.shields.io/badge/Course-CPE%20334%20Software%20Engineering-blue)](https://github.com)
-[![Deliverable](https://img.shields.io/badge/Deliverable-Sprint%202%20Completion%20(v0.3.0)-success)](https://github.com/KaiDaoMuKrobb/Workflow-and-Approval-System/releases/tag/v0.3.0)
+[![Deliverable](https://img.shields.io/badge/Release-v1.0.0%20Final%20Delivery-success)](https://github.com/KaiDaoMuKrobb/Workflow-and-Approval-System/releases/tag/v1.0.0)
 [![Tests](https://img.shields.io/badge/Tests-151%20passed%20%7C%2023%20files-brightgreen)](https://github.com/KaiDaoMuKrobb/Workflow-and-Approval-System/actions)
-[![Deployment](https://img.shields.io/badge/Deploy-Cloud%20Run%20(expenseflow--00009--44r)-blueviolet)](https://expenseflow-231151010524.asia-southeast1.run.app)
+[![Deployment](https://img.shields.io/badge/Deploy-Cloud%20Run%20(expenseflow--00010--n8r)-blueviolet)](https://expenseflow-231151010524.asia-southeast1.run.app)
 [![Theme](https://img.shields.io/badge/Theme-5%20Workflow%20%26%20Approval-orange)](https://github.com)
 
 ExpenseFlow is an enterprise-grade full-stack web application developed for **CPE 334 Software Engineering (Semester 1/2026, Section 31, Team EN-011)**. The system governs corporate expense reimbursement claims with server-side role-based access control, a strict finite state machine, dual-control second-stage approval, and immutable financial audit logging.
 
 - **Live Deployed Service:** https://expenseflow-231151010524.asia-southeast1.run.app
-- **Target Release Candidate:** `v0.3.0` (commit `e75a306`, PR #58)
-- **Active Cloud Run Revision:** `expenseflow-00009-44r` (serving 100% traffic)
+- **Assessed Release:** `v1.0.0` (commit `dab5f19`, PR #68, 4 December 2026)
+- **Active Cloud Run Revision:** `expenseflow-00010-n8r` (serving 100% traffic)
+- **Regression Suite at this Release:** 151 passing across 23 files, none skipped
 
 ---
 

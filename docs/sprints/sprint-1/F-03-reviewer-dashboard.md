@@ -1,10 +1,10 @@
-# F-03 — Reviewer Dashboard & Assigned View
+# F-03: Reviewer Dashboard & Assigned View
 
 > **Feature Engineering Contract (Part E)** · Sprint 1 · Owner: **siripitch-c** · Issue #3
 > Branch: `feat/F-03-reviewer-dashboard`
 > Repository path: `docs/sprints/sprint-1/F-03-reviewer-dashboard.md`
 >
-> Written **before** implementation as D1 §3.5 requires. Commit this file before any implementation commit.
+> Written **before** implementation as D1 section 3.5 requires. Commit this file before any implementation commit.
 
 ---
 
@@ -13,7 +13,7 @@
 | Type | ID | Statement |
 | :--- | :--- | :--- |
 | FR | `FR-04` | A Reviewer can see the `SUBMITTED` requests assigned to them |
-| BR | `BR-05` | Access isolation — **read path** (`404` for a request that is neither their own nor assigned to them) |
+| BR | `BR-05` | Access isolation on the **read path** (`404` for a request that is neither their own nor assigned to them) |
 | NFR | `NFR-02` | No session → `401`, and no entity data in the body |
 | NFR | `NFR-03` | `GET /api/requests` and `GET /api/requests/:id` answer within 500 ms on seed data |
 | DEC | `DEC-03`, `DEC-06` | `404` rather than `403` on reads · check order `401 → 404 → 403 → 400` |
@@ -23,10 +23,10 @@
 ## 2. Scope and behaviour
 
 ### 2.1 What this feature delivers
-1. `GET /api/requests` — the request list, scoped to the caller
-2. `GET /api/requests/:id` — one request with its line items and decision history
-3. **Reviewer Dashboard** page — the requests waiting for this reviewer
-4. **Request Detail** page — header, line items, and Approval History
+1. `GET /api/requests`: the request list, scoped to the caller
+2. `GET /api/requests/:id`: one request with its line items and decision history
+3. **Reviewer Dashboard** page: the requests waiting for this reviewer
+4. **Request Detail** page: header, line items, and Approval History
 
 ### 2.2 Visibility rules (`BR-05`, read path)
 
@@ -48,7 +48,7 @@ Reviewer signs in
   -> /requests/[id]      header, line items, approval history
 ```
 
-The Approve and Reject controls are **not part of this feature** — they belong to `F-04`.
+The Approve and Reject controls are **not part of this feature**, they belong to `F-04`.
 F-03 renders a read-only view and leaves room for F-04 to add them to the same page.
 
 ---
@@ -57,7 +57,7 @@ F-03 renders a read-only view and leaves room for F-04 to add them to the same p
 
 ### 3.1 Data layer
 
-**No schema change.** This feature reads the tables `F-01` creates from agreement §5. The main query reads
+**No schema change.** This feature reads the tables `F-01` creates from agreement section 5. The main query reads
 `ExpenseRequest` with its `ExpenseItem` and `ApprovalHistory` rows, plus the `requester` and
 `assignedReviewer` relations.
 
@@ -131,7 +131,7 @@ No query parameters in Sprint 1. Filtering and paging belong to Sprint 2.
 > The detail payload is nested under `data.request`, and the list under `data.requests`. Both are the
 > shapes `F-02` shipped and its tests already assert; this contract follows them rather than renaming them.
 
-**Error responses** — envelope and codes follow agreement §7.1 and §7.3.
+**Error responses.** The envelope and codes follow agreement section 7.1 and section 7.3.
 
 | Situation | HTTP | `code` |
 | :--- | :--- | :--- |
@@ -154,21 +154,21 @@ No query parameters in Sprint 1. Filtering and paging belong to Sprint 2.
 | Reviewer Dashboard | `/reviewer/dashboard` | Table: request number · title · requester · total · status · submitted date. A row opens the detail page |
 | Request Detail | `/requests/[id]` | Header fields · line item table · total · Approval History oldest first |
 
-> **Decision — what the dashboard shows.** `GET /api/requests` returns everything the caller may see:
+> **Decision: what the dashboard shows.** `GET /api/requests` returns everything the caller may see:
 > their own requests **and**, for a reviewer, the ones assigned to them. That is `AC-22` and it is a property
 > of the endpoint. The dashboard is the review queue, so it renders only the second group and drops rows the
 > signed-in reviewer raised themselves. Their own requests already have a home at `/requests`. This keeps a
 > reviewer from meeting an Approve control on their own work in `F-04`; `BR-01` is still enforced in the
 > route handler regardless, because hiding a control is never the enforcement (`SR-05`).
 
-States each page must handle. A state marked — cannot arise on that page.
+States each page must handle. A state marked "none" cannot arise on that page.
 
 | State | Reviewer Dashboard | Request Detail |
 | :--- | :--- | :--- |
 | **Loading** | an explicit loading message | an explicit loading message |
-| **Empty** | "No requests are waiting for your review", never a bare empty table | — |
+| **Empty** | "No requests are waiting for your review", never a bare empty table | none |
 | **Failure** | a safe message with a retry control, no stack trace | a safe message with a retry control, no stack trace |
-| **Not found** (from a `404`) | — | "Request not found" with a link back to the dashboard |
+| **Not found** (from a `404`) | none | "Request not found" with a link back to the dashboard |
 
 > **Known limitation.** The queue table scrolls horizontally below roughly 700 px, where the title column
 > wraps to one word per line and only the first three columns are visible without scrolling. It remains
@@ -179,7 +179,7 @@ States each page must handle. A state marked — cannot arise on that page.
 
 ## 4. Acceptance Criteria
 
-> Reserved range: `AC-20` .. `AC-29` (agreement §9.2)
+> Reserved range: `AC-20` .. `AC-29` (agreement section 9.2)
 
 | AC | Criterion |
 | :--- | :--- |
@@ -200,7 +200,7 @@ States each page must handle. A state marked — cannot arise on that page.
 > what the rule actually says and does not change meaning under parallel runs.
 
 > **`AC-26` and `AC-27` must produce the same response.** Any difference, even in the message, tells an
-> outsider that the request exists — which is precisely what `DEC-03` is written to prevent.
+> outsider that the request exists, which is precisely what `DEC-03` is written to prevent.
 
 ---
 
@@ -235,14 +235,14 @@ tests/unit/dashboard-empty.test.tsx  TEST-28, TEST-28b, TEST-28c
 
 ## 6. Definition of Done
 
-- [x] This contract is committed **before** any implementation commit — `d0e8443` precedes `1b28e8e`
-- [ ] ~~`TEST-20` .. `TEST-29` are run and **fail first**, with the terminal output captured~~ — **not applicable to this feature, and deliberately not ticked.** `F-02` had already implemented both read handlers correctly, so there was no failing state to capture: the tests passed the first time they ran. Writing a defect in order to film it would be theatre, not evidence. The red-then-green evidence Deliverable 1 asks for is produced in `F-04`, where `BR-01` is implemented from nothing
-- [x] Every test passes, with the output captured — 35/35 across 6 files, and `TEST-E2E-01` passed in 19.1 s
-- [x] `AC-26` and `AC-27` return identical responses — `TEST-27` compares the two response bodies as text, not just the status
-- [x] Each page handles the states that can arise on it — see the table in §3.3; a queue has no not-found state and a single request has no empty state
-- [x] `totalAmount` and `amount` remain strings end to end and are never cast to `number` — `TEST-20b` and `TEST-28c`
-- [x] A Pull Request is opened into `sprint-1-staging` and **KaiDaoMuKrobb reviews it naming a specific check** — PR #13; the review ran the suite, the type check, the build and Playwright, and found four documentation defects
-- [x] Any incomplete work is stated rather than left silent — the narrow-width limitation in §3.3, and the then-unrun `TEST-E2E-02`, which `docs/traceability.md` carried as a gap until KaiDaoMuKrobb executed it during the review of PR #14
+- [x] This contract is committed **before** any implementation commit, `d0e8443` precedes `1b28e8e`
+- [ ] ~~`TEST-20` .. `TEST-29` are run and **fail first**, with the terminal output captured~~, **not applicable to this feature, and deliberately not ticked.** `F-02` had already implemented both read handlers correctly, so there was no failing state to capture: the tests passed the first time they ran. Writing a defect in order to film it would be theatre, not evidence. The red-then-green evidence Deliverable 1 asks for is produced in `F-04`, where `BR-01` is implemented from nothing
+- [x] Every test passes, with the output captured, 35/35 across 6 files, and `TEST-E2E-01` passed in 19.1 s
+- [x] `AC-26` and `AC-27` return identical responses, `TEST-27` compares the two response bodies as text, not just the status
+- [x] Each page handles the states that can arise on it, see the table in section 3.3; a queue has no not-found state and a single request has no empty state
+- [x] `totalAmount` and `amount` remain strings end to end and are never cast to `number`, `TEST-20b` and `TEST-28c`
+- [x] A Pull Request is opened into `sprint-1-staging` and **KaiDaoMuKrobb reviews it naming a specific check**, PR #13; the review ran the suite, the type check, the build and Playwright, and found four documentation defects
+- [x] Any incomplete work is stated rather than left silent, the narrow-width limitation in section 3.3, and the then-unrun `TEST-E2E-02`, which `docs/traceability.md` carried as a gap until KaiDaoMuKrobb executed it during the review of PR #14
 
 ---
 
@@ -254,11 +254,11 @@ after it was first written is recorded here rather than left to the Git log alon
 | Version | Date | Change | Reason |
 | :--- | :--- | :--- | :--- |
 | 1.0 | 4 Nov 2026 | Contract written: feature SDS, visibility rules, API and UI specifications, `AC-20`..`AC-29`, STS and Definition of Done | Written before implementation, as Part E requires |
-| 1.1 | 5 Nov 2026 | Aligned with the code `F-02` shipped in PR #8: the detail response is nested under `data.request`; a note records that both read handlers already exist and that `F-03` extends them in place; the index question in §3.1 is closed; `TEST-22` asserts fixture membership instead of list length; the dashboard scope decision and the payload-weight note were added | `F-02` merged before this feature began and its tests already assert those shapes, so the contract follows the shipped API rather than renaming it. `F-01` had shipped the indexes in `20261103150948_add_performance_indexes`. The length assertion would have depended on which test files happened to run in parallel, since `F-02`'s `TEST-16` also assigns a request to Carol |
-| 1.2 | 5 Nov 2026 | Dashboard route changed from `/dashboard` to `/reviewer/dashboard`, in §2.3, §3.3 and `AC-28` | `F-02` shipped `src/app/login/page.tsx` sending a reviewer to `/reviewer/dashboard` after sign-in, a route no feature had built, so a reviewer met a 404 on login. Found by opening the running page, not by any test. Taking the path the merged code already expects fixes the dead link without editing another feature's file |
-| 1.3 | 5 Nov 2026 | `TEST-20b`, `TEST-23b`, `TEST-28b` and `TEST-28c` added to the STS; the UI state list became a per-page table; the narrow-width table limitation recorded in §3.3 | The four tests were written alongside the planned ones but existed only in code, so the specification did not describe everything the suite verifies; three of them are success cases for rules whose refusal was already covered. The state list claimed both pages handle all four states, which is not true and not possible: a queue has no not-found state and a single request has no empty state |
+| 1.1 | 5 Nov 2026 | Aligned with the code `F-02` shipped in PR #8: the detail response is nested under `data.request`; a note records that both read handlers already exist and that `F-03` extends them in place; the index question in section 3.1 is closed; `TEST-22` asserts fixture membership instead of list length; the dashboard scope decision and the payload-weight note were added | `F-02` merged before this feature began and its tests already assert those shapes, so the contract follows the shipped API rather than renaming it. `F-01` had shipped the indexes in `20261103150948_add_performance_indexes`. The length assertion would have depended on which test files happened to run in parallel, since `F-02`'s `TEST-16` also assigns a request to Carol |
+| 1.2 | 5 Nov 2026 | Dashboard route changed from `/dashboard` to `/reviewer/dashboard`, in section 2.3, section 3.3 and `AC-28` | `F-02` shipped `src/app/login/page.tsx` sending a reviewer to `/reviewer/dashboard` after sign-in, a route no feature had built, so a reviewer met a 404 on login. Found by opening the running page, not by any test. Taking the path the merged code already expects fixes the dead link without editing another feature's file |
+| 1.3 | 5 Nov 2026 | `TEST-20b`, `TEST-23b`, `TEST-28b` and `TEST-28c` added to the STS; the UI state list became a per-page table; the narrow-width table limitation recorded in section 3.3 | The four tests were written alongside the planned ones but existed only in code, so the specification did not describe everything the suite verifies; three of them are success cases for rules whose refusal was already covered. The state list claimed both pages handle all four states, which is not true and not possible: a queue has no not-found state and a single request has no empty state |
 | 1.4 | 5 Nov 2026 | Definition of Done ticked against evidence; the TDD item marked not applicable with the reason; `FR-04`, `BR-05` read and `TEST-E2E-01` given real results in `docs/traceability.md`; gap 1 reduced to `TEST-E2E-02` | Raised in the review of PR #13. `TEST-E2E-01` was executed during that review and passed, so the gap that claimed the Playwright suite had never run was no longer true |
-| 1.5 | 7 Nov 2026 | The last Definition of Done item now names the incomplete work instead of a gap number | It pointed at “gap 1 in `docs/traceability.md`”. That table was renumbered twice after this contract was approved — once when KaiDaoMuKrobb closed three gaps in the release PR, once when the `system-sds.md` navigation gap closed — so the number now refers to the Sprint 2 approval threshold and the sentence had stopped being true. Naming the item rather than its row number cannot go stale again |
+| 1.5 | 7 Nov 2026 | The last Definition of Done item now names the incomplete work instead of a gap number | It pointed at “gap 1 in `docs/traceability.md`”. That table was renumbered twice after this contract was approved, once when KaiDaoMuKrobb closed three gaps in the release PR, once when the `system-sds.md` navigation gap closed, so the number now refers to the Sprint 2 approval threshold and the sentence had stopped being true. Naming the item rather than its row number cannot go stale again |
 
 ---
 

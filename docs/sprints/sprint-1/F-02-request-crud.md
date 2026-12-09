@@ -3,7 +3,7 @@
 **Sprint:** Sprint 1  
 **Owner:** KaiDaoMuKrobb  
 **Reviewer:** siripitch-c  
-**Status:** Specified & Ready for Implementation  
+**Status:** Verified and released in `v0.1.0` (commit `3cd8c45`); `AC-18` revised under `DEC-02 v2.0` and released in `v0.2.0` (`918c02a`)  
 
 ---
 
@@ -265,6 +265,6 @@
 | :--- | :--- | :--- | :--- |
 | 1.0 | 4 Nov 2026 | Contract written: feature SDS, API specifications, AC-10..AC-19, STS and Definition of Done (85b730f) | Written before implementation, as Part E requires |
 | 1.1 | 5 Nov 2026 | AC-18b and AC-18c added for reviewer role enforcement; AC-19b added for reviewer visibility of decided requests; TEST-10b added for concurrent number allocation; seed prerequisite recorded in the STS (a7dc6a0) | Peer review found GET /api/reviewers returned every account including emails, that a request could be assigned to a non-reviewer, and that the request number could be issued twice under concurrency |
-| 2.0 | 24 Nov 2026 | `DEC-02` revised: self-assignment refused at submit with `SELF_ASSIGNMENT` (HTTP 400). `AC-18` rewritten; `AC-18d` and `AC-18e` added; `TEST-18` rewritten and `TEST-18d` added; the guard order in §1.1 and the error responses in §2.1 record the new code and its precedence within the 400 band | Lab 6 independent UAT recorded limitation `K-2`: a self-assigned claim can never be decided and remains `SUBMITTED` permanently. The change was approved by the course TA on 24 Nov 2026 and raised as Issue #39. This contract was revised and reviewed before any code was written |
+| 2.0 | 24 Nov 2026 | `DEC-02` revised: self-assignment refused at submit with `SELF_ASSIGNMENT` (HTTP 400). `AC-18` rewritten; `AC-18d` and `AC-18e` added; `TEST-18` rewritten and `TEST-18d` added; the guard order in section 1.1 and the error responses in section 2.1 record the new code and its precedence within the 400 band | Lab 6 independent UAT recorded limitation `K-2`: a self-assigned claim can never be decided and remains `SUBMITTED` permanently. The change was approved by the course TA on 24 Nov 2026 and raised as Issue #39. This contract was revised and reviewed before any code was written |
 | 2.1 | 24 Nov 2026 | `TEST-18d` precondition corrected from "the same `DRAFT` request" to a separate draft owned by David | Reusing the row left by `TEST-18` would make `TEST-18d` fail for a second, unrelated reason during the red run, which the lab brief does not accept as red evidence. Corrected before the implementation commit |
-| 2.2 | 24 Nov 2026 | Guard order in §1.1 made exact: the two `400 VALIDATION_ERROR` cases are separated, so `SELF_ASSIGNMENT` is placed after the well-formedness checks and before the reviewer-role check | Version 2.0 wrote `VALIDATION_ERROR` as one step, which left the order undecided for a claim that has no line items and is also self-assigned. A malformed claim is refused first, whoever it names. Corrected before the implementation commit |
+| 2.2 | 24 Nov 2026 | Guard order in section 1.1 made exact: the two `400 VALIDATION_ERROR` cases are separated, so `SELF_ASSIGNMENT` is placed after the well-formedness checks and before the reviewer-role check | Version 2.0 wrote `VALIDATION_ERROR` as one step, which left the order undecided for a claim that has no line items and is also self-assigned. A malformed claim is refused first, whoever it names. Corrected before the implementation commit |

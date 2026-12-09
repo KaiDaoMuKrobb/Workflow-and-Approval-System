@@ -1,6 +1,6 @@
 # Requirements Traceability Matrix
 
-> **Deliverable 2: Sprint 2 Completion and Sprint 3 Progress**  
+> **Final Delivery: complete product, release `v1.0.0` at commit `dab5f19`**  
 > **Authors:** Pattarawadee Thanapoomthakul (67070503435), Siripitch Chaiyabutra (67070503440)  
 > **Repository path:** `docs/traceability.md`  
 > **Companion documents:** `docs/features.md` (feature definitions), `docs/srs.md` (requirements specification), `docs/system-sds.md` (software design)
@@ -11,10 +11,10 @@
 
 Traceability runs bidirectionally to ensure full alignment between product scope and code:
 
-1. **Forward Traceability (§2):** Maps every functional requirement, business rule, and non-functional requirement to the feature that delivers it, the allocated sprint, acceptance criteria, test specifications, and verified status.
-2. **Backward Traceability (§3):** Maps individual numbered acceptance criteria to executable test suites, test files, assertion levels, and current execution results.
-3. **Coverage & Gaps Analysis (§4):** Distinguishes specification coverage from test execution coverage, explicitly disclosing deferred verification for subsequent increments.
-4. **Change Register (§5):** Chronological log of approved scope revisions, technical decisions, and bug-fix invariants.
+1. **Forward Traceability (section 2):** Maps every functional requirement, business rule, and non-functional requirement to the feature that delivers it, the allocated sprint, acceptance criteria, test specifications, and verified status.
+2. **Backward Traceability (section 3):** Maps individual numbered acceptance criteria to executable test suites, test files, assertion levels, and current execution results.
+3. **Coverage & Gaps Analysis (section 4):** Distinguishes specification coverage from test execution coverage, explicitly disclosing deferred verification for subsequent increments.
+4. **Change Register (section 5):** Chronological log of approved scope revisions, technical decisions, and bug-fix invariants.
 
 ### 1.1 Status Vocabulary
 | Status | Definition |
@@ -24,7 +24,7 @@ Traceability runs bidirectionally to ensure full alignment between product scope
 | `in-progress` | Implementation or code review currently active on a dedicated feature branch. |
 | `planned` | Allocated to a sprint; criteria and schema will be elaborated as that increment starts. |
 
-> **Note on Test Counts:** On `main` (Release `v0.3.0`, commit `e75a306`), the regression test suite stands at **112/112 passing tests across 15 test files**. `F-05` contributed 11 of those and `F-06` a further 14, each added as its own suite. The `TD-05` correction (`PR #63`) added a further 11 in one suite (`123/123` across 16 files). `F-09` (`PR #66`) adds 10 across `tests/unit/csv.test.ts` and `tests/api/reports-export.test.ts`, and `F-10` (Issue #50) adds 18 across five suites, bringing the figure to **151/151 passing tests across 23 test files**. `F-10` also adds three Playwright cases in `tests/e2e/viewport-audit.spec.ts`, which `npm test` does not count because `vitest.config.ts` excludes `tests/e2e`; they run under `npm run test:e2e` and on every pull request in CI. The 87/87 across 13 files quoted before `F-05` merged was the Sprint 1 and `F-08` baseline both were measured against.
+> **Note on Test Counts:** At the assessed release `v1.0.0` (commit `dab5f19`) the regression suite stands at **151 of 151 passing across 23 test files**, with nothing skipped. The figure quoted in each row below is the suite size at the moment that requirement was verified, which is why earlier rows cite smaller totals; the progression is set out here. On `main` at release `v0.3.0` (commit `e75a306`) the suite stood at **112/112 passing tests across 15 test files**. `F-05` contributed 11 of those and `F-06` a further 14, each added as its own suite. The `TD-05` correction (`PR #63`) added a further 11 in one suite (`123/123` across 16 files). `F-09` (`PR #66`) adds 10 across `tests/unit/csv.test.ts` and `tests/api/reports-export.test.ts`, and `F-10` (Issue #50) adds 18 across five suites, bringing the figure to **151/151 passing tests across 23 test files**. `F-10` also adds three Playwright cases in `tests/e2e/viewport-audit.spec.ts`, which `npm test` does not count because `vitest.config.ts` excludes `tests/e2e`; they run under `npm run test:e2e` and on every pull request in CI. The 87/87 across 13 files quoted before `F-05` merged was the Sprint 1 and `F-08` baseline both were measured against.
 
 ---
 
@@ -35,10 +35,10 @@ Traceability runs bidirectionally to ensure full alignment between product scope
 | Requirement | Feature | Sprint | Acceptance Criteria | Tests | Status |
 | :--- | :--- | :---: | :--- | :--- | :--- |
 | `FR-01` Sign in and sign out | `F-01` | 1 | `AC-01` .. `AC-04` | `TEST-01` .. `TEST-04` | `verified` (112/112 suite, PR #6) |
-| `FR-02` Create request with line items | `F-02` | 1 | `AC-10` .. `AC-13` | `TEST-10` .. `TEST-19` | `verified` (112/112 suite, PR #8) |
-| `FR-03` Submit to named reviewer | `F-02` | 1 | `AC-16` .. `AC-18`, `AC-18b` .. `AC-18e` | `TEST-16` .. `TEST-19`, `TEST-18d` | `verified` (400 `SELF_ASSIGNMENT` under `DEC-02 v2.0`, PR #42, #44) |
-| `FR-04` Reviewer sees assigned requests | `F-03` | 1 | `AC-20` .. `AC-24`, `AC-28` .. `AC-28g` | `TEST-20` .. `TEST-24`, `TEST-28` .. `TEST-28g` | `verified` (112/112 suite, PR #11) |
-| `FR-05` Approve or reject with reason | `F-04` | 1 | `AC-30`, `AC-36` | `TEST-30` .. `TEST-30c`, `TEST-36`, `TEST-E2E-02` | `verified` (Reason mandatory for both outcomes, PR #14) |
+| `FR-02` Create request with line items | `F-02` | 1 | `AC-10` .. `AC-15`, `AC-19`, `AC-19b` | `TEST-10` .. `TEST-15`, `TEST-19`, `TEST-19b` | `verified` (112/112 suite, PR #8) |
+| `FR-03` Submit to named reviewer | `F-02` | 1 | `AC-16` .. `AC-18`, `AC-18b` .. `AC-18e` | `TEST-16`, `TEST-17`, `TEST-18`, `TEST-18b`, `TEST-18c`, `TEST-18d` | `verified` (400 `SELF_ASSIGNMENT` under `DEC-02 v2.0`, PR #42, #44) |
+| `FR-04` Reviewer sees assigned requests | `F-03` | 1 | `AC-20` .. `AC-29` | `TEST-20` .. `TEST-29`, plus `TEST-20b`, `TEST-23b` and `TEST-28b` .. `TEST-28g` | `verified` (112/112 suite, PR #11) |
+| `FR-05` Approve or reject with reason | `F-04` | 1 | `AC-30`, `AC-35`, `AC-36` | `TEST-30` .. `TEST-30c`, `TEST-35`, `TEST-35b`, `TEST-36`, `TEST-E2E-02` | `verified` (Reason mandatory for both outcomes, PR #14) |
 | `FR-06` Return and resubmission workflow | `F-05` | 2 | `AC-50` .. `AC-59` | `TEST-50` .. `TEST-59` | `verified` (11 tests pass in `tests/api/request-return-resubmit.test.ts`, with `AC-58` carried by the existing `TEST-15`; contract `docs/sprints/sprint-2/F-05-return-resubmit.md`, Issue #45, merged in PR #54) |
 | `FR-07` Second stage approval for high amounts | `F-06` | 2 | `AC-60` .. `AC-69` | `TEST-60` .. `TEST-69`, plus `TEST-60b`, `TEST-62b`, `TEST-66b`, `TEST-67b` | `verified` (14 tests pass in `tests/api/requests-second-approval.test.ts`; `TEST-69b` is the manual interface check the contract specifies; threshold strictly `> 50,000.00 THB` under `DEC-08`) |
 | `FR-08` Multi-criteria search, filter, and pagination | `F-07` | 2 | `AC-70` .. `AC-77` | `TEST-70` .. `TEST-76b`, `TEST-78`, `TEST-79` | `verified` (10/10 tests pass; UI filters verified, PR #41, #44) |
@@ -53,7 +53,7 @@ Traceability runs bidirectionally to ensure full alignment between product scope
 | `BR-02` Valid state transitions only | `F-04` | 1 | `AC-32` | `TEST-32`, `TEST-32b`, `TEST-39e`, `TEST-39f` | `verified` (Terminal states immutable) |
 | `BR-03` Immutable after submission | `F-02` | 1 | `AC-15` | `TEST-15` | `verified` (Edits refused once submitted) |
 | `BR-04` Line item and total validation | `F-02` | 1 | `AC-11`, `AC-12` | `TEST-11`, `TEST-12` | `verified` (Line item <= 100,000 THB boundary) |
-| `BR-05` Access isolation (read) | `F-03` | 1 | `AC-21`, `AC-26`, `AC-27`, `AC-34` | `TEST-21`, `TEST-26`, `TEST-27`, `TEST-34` | `verified` (404 zero-knowledge privacy) |
+| `BR-05` Access isolation (read) | `F-02`, `F-03` | 1 | `AC-14`, `AC-21`, `AC-26`, `AC-27`, `AC-34` | `TEST-14`, `TEST-21`, `TEST-26`, `TEST-27`, `TEST-34` | `verified` (404 zero-knowledge privacy) |
 | `BR-05` Access isolation (decide) | `F-04` | 1 | `AC-33` | `TEST-33`, `TEST-33b`, `TEST-39d` | `verified` (403 assigned reviewer only) |
 | `BR-06` Sequential request numbering | `F-02` | 1 | `AC-10` | `TEST-10`, `TEST-10b` | `verified` (Prefix EXP-YYYYMM-XXXX) |
 | `BR-07` Return requires explanatory reason | `F-05` | 2 | `AC-51`, `AC-52` | `TEST-51`, `TEST-52` | `verified` (both sides of the boundary are exercised: `TEST-51` at nine characters is refused, `TEST-52` at exactly ten is accepted. Approve and reject keep the 5 character rule) |
@@ -65,12 +65,12 @@ Traceability runs bidirectionally to ensure full alignment between product scope
 
 | Requirement | Scope | Sprint | Acceptance Criteria | Verification Method | Status |
 | :--- | :--- | :---: | :--- | :--- | :--- |
-| `NFR-01` Passwords hashed with bcrypt | `F-01` | 1 | `AC-01` .. `AC-04` | Automated test asserts `$2a$` or `$2b$` prefix | `verified` (112/112 suite) |
-| `NFR-02` Unauthenticated access refused | `SR-01` | 1 | `AC-23`, `AC-37`, `AC-80` | Automated tests verify 401 on protected routes | `verified` (112/112 suite) |
-| `NFR-03` List endpoints respond under 500ms | `F-03`, `F-07` | 1, 2 | `AC-29`, `AC-76b` | Vitest timer assertions against seeded DB | `verified` (112/112 suite) |
+| `NFR-01` Passwords hashed with bcrypt | `F-01` | 1 | Measured directly by the `NFR-01` unit check rather than through an acceptance criterion | Automated test asserts `$2a$` or `$2b$` prefix | `verified` (112/112 suite) |
+| `NFR-02` Unauthenticated access refused | `SR-01` | 1 | `AC-04`, `AC-23`, `AC-37`, `AC-80` | Automated tests verify 401 on protected routes | `verified` (112/112 suite) |
+| `NFR-03` List endpoints respond under 500ms | `F-03`, `F-07` | 1, 2 | `AC-29`, and `TEST-79` for `F-07`, which measures `NFR-03` directly rather than through an acceptance criterion | Vitest timer assertions against seeded DB | `verified` (112/112 suite) |
 | `NFR-04` Responsive layout (mobile/tablet/desktop) | `F-10` | 3 | `AC-105` | `verified` (`TEST-105` measures `scrollWidth` against `clientWidth` on five screens at 375px, 768px and 1280px, and files the screenshots it asserts on) |
 | `NFR-05` Sub-second aggregated analytics | `F-08` | 3 | `AC-86` | Vitest API execution time measured at 225ms | `verified` (PR #46) |
-| `SR-01` Auth check order (401 -> 404 -> 403 -> 400) | Core | 1 | `AC-38` | Proven by `TEST-38`, `TEST-33b`, `TEST-34b` | `verified` (Universal guard ordering) |
+| `SR-01` Auth check order (401 -> 404 -> 403 -> 400) | Core | 1 | `AC-38` | Proven by `TEST-38`, `TEST-33b`, `TEST-34b`, `TEST-37b` | `verified` (Universal guard ordering) |
 | `SR-02` Standard error envelope | Core | 1 | All negative AC | `{ success: false, error: { message, code } }` | `verified` (Universal error schema) |
 | `SR-03` Append-only audit history | Core | 1 | `AC-30`, `AC-36` | `ApprovalHistory` rows created, never deleted | `verified` (Audit trail integrity) |
 | `SR-04` Monetary precision (`Decimal(12,2)`) | Core | 1, 3 | `TEST-12`, `TEST-20b`, `TEST-84`, `TEST-85` | Prisma Decimal mapping; no float arithmetic in route handlers; strings end-to-end on wire | `verified` (PR #8, PR #11, PR #46 commit `484a4b3`) |
@@ -85,69 +85,82 @@ Traceability runs bidirectionally to ensure full alignment between product scope
 #### `F-01` Authentication & Session Management (KaiDaoMuKrobb)
 | AC | Test ID | Level | Test File | Result |
 | :--- | :--- | :--- | :--- | :--- |
-| `AC-01` Sign in with valid credentials | `TEST-01` | API | `tests/api/auth.test.ts` | `verified` |
-| `AC-02` Sign in with invalid credentials | `TEST-02` | API | `tests/api/auth.test.ts` | `verified` |
-| `AC-03` Sign out terminates session | `TEST-03` | API | `tests/api/auth.test.ts` | `verified` |
-| `AC-04` Password hashed with bcrypt | `TEST-04` | Unit | `tests/unit/auth.test.ts` | `verified` |
+| `AC-01` Successful login: valid credentials answer 200 with the user id and set the session cookie | `TEST-01` | API | `tests/api/auth.test.ts` | `verified` |
+| `AC-02` Invalid credentials rejection: a wrong password answers 400 `INVALID_CREDENTIALS` | `TEST-02` | API | `tests/api/auth.test.ts` | `verified` |
+| `AC-03` Session logout: an authenticated logout clears the cookie, an unauthenticated one answers 401 | `TEST-03` | API | `tests/api/auth.test.ts` | `verified` |
+| `AC-04` Unauthenticated access barrier (`NFR-02`): `GET /api/auth/me` with no cookie answers 401 `UNAUTHENTICATED` and carries no private data | `TEST-04` | API | `tests/api/auth.test.ts` | `verified` |
+| `NFR-01` (supplementary) Passwords are stored as a bcrypt hash, prefix `$2a$` or `$2b$`, never as plaintext | `NFR-01` unit check | Unit | `tests/unit/auth.test.ts` | `verified` |
 
 #### `F-02` Expense Request & Line Items (KaiDaoMuKrobb)
 | AC | Test ID | Level | Test File | Result |
 | :--- | :--- | :--- | :--- | :--- |
-| `AC-10` Create request generates EXP number | `TEST-10`, `TEST-10b` | API | `tests/api/request-crud.test.ts` | `verified` |
-| `AC-11` Line item amount must be positive | `TEST-11` | API | `tests/api/request-crud.test.ts` | `verified` |
-| `AC-12` Total amount equals sum of line items | `TEST-12` | API | `tests/api/request-crud.test.ts` | `verified` |
-| `AC-13` Update request while in DRAFT | `TEST-13` | API | `tests/api/request-crud.test.ts` | `verified` |
-| `AC-14` Delete request while in DRAFT | N/A | API | N/A (`DEC-07`: Deletion removed from scope) | N/A |
-| `AC-15` Refuse edit after submission | `TEST-15` | API | `tests/api/request-crud.test.ts` | `verified` |
-| `AC-16` Submit request transitions to SUBMITTED | `TEST-16` | API | `tests/api/request-crud.test.ts` | `verified` |
-| `AC-17` Submit without line items refused | `TEST-17` | API | `tests/api/request-crud.test.ts` | `verified` |
-| `AC-18` Submit assigns to named reviewer | `TEST-18` | API | `tests/api/request-crud.test.ts` | `verified` |
-| `AC-18b` Nonexistent reviewer refused (404) | `TEST-18b` | API | `tests/api/request-crud.test.ts` | `verified` |
-| `AC-18c` Reviewer without REVIEWER role refused (400) | `TEST-18c` | API | `tests/api/request-crud.test.ts` | `verified` |
-| `AC-18d` Self-assignment refused (400 SELF_ASSIGNMENT) | `TEST-18d` | API | `tests/api/request-crud.test.ts` | `verified` (`DEC-02 v2.0`) |
-| `AC-18e` Reviewer dropdown omits signed-in user | Manual UI Check | UI | Production bundle inspection | `verified` |
-| `AC-19` Requester journey complete flow | `TEST-E2E-01` | E2E | `tests/e2e/requester-journey.spec.ts` | `verified` (Playwright) |
+| `AC-10` Draft request creation: line items are stored, the `EXP` number is sequential and the total is set | `TEST-10` | API | `tests/api/request-crud.test.ts` | `verified` |
+| `AC-10` (supplementary, `BR-06`) Concurrent creation allocates sequential numbers with no `P2002` collision | `TEST-10b` | API | `tests/api/request-crud.test.ts` | `verified` |
+| `AC-11` Line items validation (`BR-04`): a zero or negative item amount answers 400 `VALIDATION_ERROR` | `TEST-11` | API | `tests/api/request-crud.test.ts` | `verified` |
+| `AC-12` Authoritative server total calculation (`BR-04`): the server total matches the sum exactly at `Decimal` precision | `TEST-12` | API | `tests/api/request-crud.test.ts` | `verified` |
+| `AC-13` Draft request modification: updating a `DRAFT` replaces the line items and recalculates the total | `TEST-13` | API | `tests/api/request-crud.test.ts` | `verified` |
+| `AC-14` Access isolation on edit (`DEC-03`, `BR-05`): a non-owner updating a request answers 404 `NOT_FOUND` | `TEST-14` | API | `tests/api/request-crud.test.ts` | `verified` |
+| `AC-15` Immutability after submission (`BR-03`): updating a non-`DRAFT` answers 400 `IMMUTABLE_AFTER_SUBMIT` | `TEST-15` | API | `tests/api/request-crud.test.ts` | `verified` |
+| `AC-16` Successful submission and history audit: the status becomes `SUBMITTED` and an `ApprovalHistory` row is written | `TEST-16` | API | `tests/api/request-crud.test.ts` | `verified` |
+| `AC-17` Reviewer designation requirement at submission: submitting with no reviewer id answers 400 `VALIDATION_ERROR` | `TEST-17` | API | `tests/api/request-crud.test.ts` | `verified` |
+| `AC-18` Self-assignment refused at submit (`DEC-02 v2.0`): 400 `SELF_ASSIGNMENT` | `TEST-18` | API | `tests/api/request-crud.test.ts` | `verified` |
+| `AC-18b` Assigned reviewer role enforcement: a named account without the `REVIEWER` role answers 400 `VALIDATION_ERROR` | `TEST-18b` | API | `tests/api/request-crud.test.ts` | `verified` |
+| `AC-18c` Reviewers list constrained to reviewer accounts: `GET /api/reviewers` returns only accounts holding `REVIEWER` | `TEST-18c` | API | `tests/api/request-crud.test.ts` | `verified` |
+| `AC-18d` Submission to a different reviewer is unaffected and still succeeds | `TEST-18d` | API | `tests/api/request-crud.test.ts` | `verified` (`DEC-02 v2.0`) |
+| `AC-18e` Submission form prevents the selection: the reviewer dropdown omits the signed-in user | Manual UI check | UI | `src/app/requests/new/page.tsx` on the running app | `verified` |
+| `AC-19` Requester personal requests query: `GET /api/requests` returns only the caller's own requests | `TEST-19` | API | `tests/api/request-crud.test.ts` | `verified` |
+| `AC-19b` Reviewer retains visibility of decided requests: a decided request does not vanish from the list | `TEST-19b` | API | `tests/api/request-crud.test.ts` | `verified` |
+| `AC-10` .. `AC-19` end to end: the requester journey from creation to submission | `TEST-E2E-01` | E2E | `tests/e2e/requester-journey.spec.ts` | `verified` (Playwright) |
 
 #### `F-03` Reviewer Dashboard & Assigned View (siripitch-c)
 | AC | Test ID | Level | Test File | Result |
 | :--- | :--- | :--- | :--- | :--- |
-| `AC-20` Reviewer list shows assigned requests | `TEST-20` | API | `tests/api/requests-list.test.ts` | `verified` |
-| `AC-20b` List returns Decimal amounts as strings | `TEST-20b` | API | `tests/api/requests-list.test.ts` | `verified` |
-| `AC-21` Read isolation excludes other reviewers' claims | `TEST-21` | API | `tests/api/requests-list.test.ts` | `verified` |
-| `AC-22` Filter claims by status | `TEST-22` | API | `tests/api/requests-list.test.ts` | `verified` |
-| `AC-23` Unauthenticated request list refused (401) | `TEST-23` | API | `tests/api/requests-list.test.ts` | `verified` |
-| `AC-24` Detail view returns request and line items | `TEST-24` | API | `tests/api/requests-detail.test.ts` | `verified` |
-| `AC-25` Detail view includes approval history | `TEST-25` | API | `tests/api/requests-detail.test.ts` | `verified` |
-| `AC-26` Detail view returns 404 for non-existent claim | `TEST-26` | API | `tests/api/requests-detail.test.ts` | `verified` |
-| `AC-27` Detail view returns 404 for unassigned reviewer | `TEST-27` | API | `tests/api/requests-detail.test.ts` | `verified` (Zero-knowledge) |
-| `AC-28` Dashboard empty state rendering | `TEST-28` | UI | `tests/unit/dashboard-empty.test.tsx` | `verified` |
-| `AC-28b` Dashboard loading state indicator | `TEST-28b` | UI | `tests/unit/dashboard-empty.test.tsx` | `verified` |
-| `AC-28c` Dashboard error state banner | `TEST-28c` | UI | `tests/unit/dashboard-empty.test.tsx` | `verified` |
-| `AC-28d` Status filter tab selection | `TEST-28d` | Unit | `tests/unit/review-queue.test.ts` | `verified` |
-| `AC-28e` Status queue badge counts | `TEST-28e` | Unit | `tests/unit/review-queue.test.ts` | `verified` |
-| `AC-28f` Queue sorting by date descending | `TEST-28f` | Unit | `tests/unit/review-queue.test.ts` | `verified` |
-| `AC-28g` Queue pagination controls | `TEST-28g` | Unit | `tests/unit/review-queue.test.ts` | `verified` |
-| `AC-29` List response performance under 500ms | `TEST-29` | API | `tests/api/requests-list.test.ts` | `verified` |
+| `AC-20` A reviewer sees a `SUBMITTED` request assigned to them | `TEST-20` | API | `tests/api/requests-list.test.ts` | `verified` |
+| `AC-20` (supplementary, `DEC-04`, `SR-04`) The list serialises money as a string, never a number | `TEST-20b` | API | `tests/api/requests-list.test.ts` | `verified` |
+| `AC-21` A reviewer does not see a request assigned to a different reviewer | `TEST-21` | API | `tests/api/requests-list.test.ts` | `verified` |
+| `AC-22` A reviewer sees both the request they raised themselves and the one assigned to them | `TEST-22` | API | `tests/api/requests-list.test.ts` | `verified` |
+| `AC-23` Without a session the list answers 401 `UNAUTHENTICATED` and carries no request data | `TEST-23` | API | `tests/api/requests-list.test.ts` | `verified` |
+| `AC-23` (supplementary) The detail endpoint answers 401 with no request data when no session is sent | `TEST-23b` | API | `tests/api/requests-detail.test.ts` | `verified` |
+| `AC-24` The assigned reviewer gets 200 with `items` and `history` present | `TEST-24` | API | `tests/api/requests-detail.test.ts` | `verified` |
+| `AC-25` The owner gets 200 for the request they raised | `TEST-25` | API | `tests/api/requests-detail.test.ts` | `verified` |
+| `AC-26` A reviewer who is not the assigned one gets 404 `NOT_FOUND`, not 403 | `TEST-26` | API | `tests/api/requests-detail.test.ts` | `verified` |
+| `AC-27` An id that exists nowhere answers identically to an unauthorised one | `TEST-27` | API | `tests/api/requests-detail.test.ts` | `verified` (Zero-knowledge) |
+| `AC-28` An empty queue shows the empty-state message and renders no rows | `TEST-28` | UI | `tests/unit/dashboard-empty.test.tsx` | `verified` |
+| `AC-28` (supplementary) A non-empty queue shows the rows and not the empty-state message | `TEST-28b` | UI | `tests/unit/dashboard-empty.test.tsx` | `verified` |
+| `AC-28` (supplementary, `DEC-04`) The total renders exactly as the API sends it, cents included | `TEST-28c` | UI | `tests/unit/dashboard-empty.test.tsx` | `verified` |
+| `FR-04` (supplementary) A `SUBMITTED` request assigned to the reviewer is in the queue | `TEST-28d` | Unit | `tests/unit/review-queue.test.ts` | `verified` |
+| `FR-04` (supplementary) A request the reviewer has already decided leaves the queue | `TEST-28e` | Unit | `tests/unit/review-queue.test.ts` | `verified` |
+| `FR-04` (supplementary) Requests assigned elsewhere, or raised by the reviewer, are not in the queue | `TEST-28f` | Unit | `tests/unit/review-queue.test.ts` | `verified` |
+| `FR-04` (supplementary) A mixed list keeps only the rows that qualify, and keeps their order | `TEST-28g` | Unit | `tests/unit/review-queue.test.ts` | `verified` |
+| `AC-29` The list answers within 500 ms after one warm-up call (`NFR-03`) | `TEST-29` | API | `tests/api/requests-list.test.ts` | `verified` |
 
 #### `F-04` Approval Workflow & Business Rule Guards (siripitch-c)
 | AC | Test ID | Level | Test File | Result |
 | :--- | :--- | :--- | :--- | :--- |
-| `AC-30` Reviewer approves claim with reason | `TEST-30`, `TEST-30b` | API | `tests/api/review-success.test.ts` | `verified` |
-| `AC-31` Requester cannot approve own claim (403 SELF_APPROVAL) | `TEST-31` | API | `tests/api/review-guards.test.ts` | `verified` |
-| `AC-32` Disallowed state transitions refused (400 INVALID_TRANSITION) | `TEST-32`, `TEST-32b` | API | `tests/api/review-guards.test.ts` | `verified` |
-| `AC-33` Unassigned reviewer cannot decide claim (403 FORBIDDEN) | `TEST-33`, `TEST-33b` | API | `tests/api/review-guards.test.ts` | `verified` |
-| `AC-34` Non-existent claim review returns 404 NOT_FOUND | `TEST-34`, `TEST-34b` | API | `tests/api/review-guards.test.ts` | `verified` |
-| `AC-36` Reviewer rejects claim with reason | `TEST-36` | API | `tests/api/review-success.test.ts` | `verified` |
-| `AC-37` Unauthenticated review request returns 401 UNAUTHENTICATED | `TEST-37`, `TEST-37b` | API | `tests/api/review-guards.test.ts` | `verified` |
-| `AC-38` Invariant guard order (401 -> 404 -> 403 -> 400) | `TEST-38` | API | `tests/api/review-guards.test.ts` | `verified` |
-| `AC-39` Review decision action buttons render for assigned reviewer | `TEST-39` | UI | `tests/unit/review-buttons.test.tsx` | `verified` |
-| `AC-39b` Buttons hidden for unassigned reviewer or requester | `TEST-39b` | UI | `tests/unit/review-buttons.test.tsx` | `verified` |
-| `AC-39c` Self-approval controls disabled/hidden for requester-reviewer | `TEST-39c` | UI | `tests/unit/review-buttons.test.tsx` | `verified` |
-| `AC-39d` Unassigned reviewer decision submission blocked | `TEST-39d` | UI | `tests/unit/review-buttons.test.tsx` | `verified` |
-| `AC-39e` Decision submission on terminal state blocked | `TEST-39e` | UI | `tests/unit/review-buttons.test.tsx` | `verified` |
-| `AC-39f` Modal dialog confirms approve/reject action | `TEST-39f` | UI | `tests/unit/review-buttons.test.tsx` | `verified` |
-| `AC-39g` Decision comment validation (minimum 5 characters) | `TEST-39g` | UI | `tests/unit/review-buttons.test.tsx` | `verified` |
-| `AC-30` Approval journey end-to-end verification | `TEST-E2E-02` | E2E | `tests/e2e/approval-journey.spec.ts` | `verified` (Playwright) |
+| `AC-30` The assigned reviewer approves and the decision is recorded | `TEST-30` | API | `tests/api/review-success.test.ts` | `verified` |
+| `AC-30` (supplementary, `DEC-04`, `SR-03`) The decision response keeps money as a string and carries the full history | `TEST-30b` | API | `tests/api/review-success.test.ts` | `verified` |
+| `AC-31` Nobody decides a request they raised, even when assigned to themselves (`BR-01`): 403 `SELF_APPROVAL` | `TEST-31` | API | `tests/api/review-guards.test.ts` | `verified` |
+| `AC-32` A request already decided cannot be decided again (`BR-02`): 400 `INVALID_TRANSITION` | `TEST-32` | API | `tests/api/review-guards.test.ts` | `verified` |
+| `AC-32` (supplementary, `BR-02`) A `DRAFT` request cannot be decided either | `TEST-32b` | API | `tests/api/review-guards.test.ts` | `verified` |
+| `AC-33` A reviewer who is not the assigned one may not decide (`BR-05`): 403 `FORBIDDEN` | `TEST-33` | API | `tests/api/review-guards.test.ts` | `verified` |
+| `AC-33` (supplementary, `DEC-06`) An unrelated reviewer acting on a decided request gets 403, not 400 | `TEST-33b` | API | `tests/api/review-guards.test.ts` | `verified` |
+| `AC-34` A requester reading a request raised by another requester gets 404 `NOT_FOUND` (`BR-05` read) | `TEST-34` | API | `tests/api/review-guards.test.ts` | `verified` |
+| `AC-34` (supplementary) Deciding an id that does not exist answers 404 | `TEST-34b` | API | `tests/api/review-guards.test.ts` | `verified` |
+| `AC-35` `REJECT` without a reason is refused: 400 `VALIDATION_ERROR` | `TEST-35` | API | `tests/api/review-guards.test.ts` | `verified` |
+| `AC-35` (supplementary) An action that is none of `APPROVE`, `REJECT` or `RETURN` is refused | `TEST-35b` | API | `tests/api/review-guards.test.ts` | `verified` |
+| `AC-36` The assigned reviewer rejects with a reason, and the reason is kept | `TEST-36` | API | `tests/api/review-success.test.ts` | `verified` |
+| `AC-36` (supplementary, `FR-05`) An approval with no reason is refused, exactly like a rejection | `TEST-30c` | API | `tests/api/review-success.test.ts` | `verified` |
+| `AC-37` Without a session the endpoint refuses and changes nothing: 401 `UNAUTHENTICATED` | `TEST-37` | API | `tests/api/review-guards.test.ts` | `verified` |
+| `AC-37` (supplementary, `DEC-06`) With no session, a request that does not exist still answers 401 | `TEST-37b` | API | `tests/api/review-guards.test.ts` | `verified` |
+| `AC-38` Invariant guard order (401 -> 404 -> 403 -> 400): failing `BR-01` and `BR-05` at once answers `SELF_APPROVAL`, not `FORBIDDEN` | `TEST-38` | API | `tests/api/review-guards.test.ts` | `verified` |
+| `AC-39` An already approved request offers no decision controls | `TEST-39` | UI | `tests/unit/review-buttons.test.tsx` | `verified` |
+| `AC-39` (success case) The assigned reviewer of a `SUBMITTED` request gets the comment field and both buttons | `TEST-39b` | UI | `tests/unit/review-buttons.test.tsx` | `verified` |
+| `AC-39` (supplementary, `BR-01`) The person who raised the request gets no controls, even as the assigned reviewer | `TEST-39c` | UI | `tests/unit/review-buttons.test.tsx` | `verified` |
+| `AC-39` (supplementary, `BR-05`) A reviewer who is not the assigned one gets no controls | `TEST-39d` | UI | `tests/unit/review-buttons.test.tsx` | `verified` |
+| `AC-39` (supplementary, `BR-02`) A `REJECTED` request offers no controls either | `TEST-39e` | UI | `tests/unit/review-buttons.test.tsx` | `verified` |
+| `AC-39` (supplementary) A `DRAFT` request offers nothing to decide to its assigned reviewer | `TEST-39f` | UI | `tests/unit/review-buttons.test.tsx` | `verified` |
+| `AC-39` (supplementary) Before the session is known no controls are offered, so no button flashes at a stranger | `TEST-39g` | UI | `tests/unit/review-buttons.test.tsx` | `verified` |
+| `AC-30`, `AC-36` end to end: the approval journey | `TEST-E2E-02` | E2E | `tests/e2e/approval-journey.spec.ts` | `verified` (Playwright) |
 
 ---
 
@@ -156,15 +169,16 @@ Traceability runs bidirectionally to ensure full alignment between product scope
 #### `F-07` Multi-Criteria Search, Filter & Pagination (KaiDaoMuKrobb)
 | AC | Test ID | Level | Test File | Result |
 | :--- | :--- | :--- | :--- | :--- |
-| `AC-70` Text search by request number or title | `TEST-70` | API | `tests/api/requests-search-filter.test.ts` | `verified` |
-| `AC-71` Filter claims by request status | `TEST-71` | API | `tests/api/requests-search-filter.test.ts` | `verified` |
-| `AC-72` Filter claims by expense category | `TEST-72` | API | `tests/api/requests-search-filter.test.ts` | `verified` |
-| `AC-73` Filter claims by creation date range | `TEST-73` | API | `tests/api/requests-search-filter.test.ts` | `verified` |
-| `AC-74` Filter reviewer queue by requester department | `TEST-74` | API | `tests/api/requests-search-filter.test.ts` | `verified` |
-| `AC-75` Combined multi-criteria search and filter | `TEST-75` | API | `tests/api/requests-search-filter.test.ts` | `verified` |
-| `AC-76` Sliced pagination with page and limit parameters | `TEST-76` | API | `tests/api/requests-search-filter.test.ts` | `verified` |
-| `AC-76b` Filtered query response time under 500ms | `TEST-76b` | API | `tests/api/requests-search-filter.test.ts` | `verified` |
-| `AC-77` Interactive search bar and filter badges on UI | Manual UI Check | UI | Production `/requests` and `/reviewer/dashboard` | `verified` |
+| `AC-70` Filter claims by request status | `TEST-70` | API | `tests/api/requests-search-filter.test.ts` | `verified` |
+| `AC-71` Filter claims by expense category | `TEST-71` | API | `tests/api/requests-search-filter.test.ts` | `verified` |
+| `AC-72` Filter claims by creation date range | `TEST-72` | API | `tests/api/requests-search-filter.test.ts` | `verified` |
+| `AC-73` Search by keyword over title, description, request number and requester name | `TEST-73` | API | `tests/api/requests-search-filter.test.ts` | `verified` |
+| `AC-74` Pagination bounds and slicing, `pageSize` above 100 capped at 100 | `TEST-74` | API | `tests/api/requests-search-filter.test.ts` | `verified` |
+| `AC-75` Combined multi-criteria filtering with `AND` semantics | `TEST-75` | API | `tests/api/requests-search-filter.test.ts` | `verified` |
+| `AC-76` Strict access isolation under search and filter (`BR-05`), including the reviewer queue endpoint | `TEST-76`, `TEST-76b` | API | `tests/api/requests-search-filter.test.ts` | `verified` |
+| `AC-70` .. `AC-74` Invalid query parameters refused with HTTP 400 | `TEST-78` | API | `tests/api/requests-search-filter.test.ts` | `verified` |
+| `AC-77` Interactive search bar, filter badges and pagination controls on the UI | Manual UI Check | UI | Production `/requests` and `/reviewer/dashboard` | `verified` |
+| `NFR-03` Filtered multi-criteria query answers within 500 ms | `TEST-79` | API | `tests/api/requests-search-filter.test.ts` | `verified` |
 
 #### `F-05` Request Return & Resubmission Workflow (siripitch-c)
 *Specification: `docs/sprints/sprint-2/F-05-return-resubmit.md` (Issue #45)*
@@ -259,10 +273,11 @@ step 4 answers 403 `FORBIDDEN` to everyone else under `BR-05`. The cause is clos
 the remainder. No route, guard or component is modified, which is why the two refusals below have to
 stay verified rather than change.
 
-The statuses below record the behaviour of the correction, proven by its suite. They do not say that
-`TD-05` is closed. Closing it also requires the correction to be run against the deployed rows and
-both claims to be carried to a terminal status through the ordinary review endpoint, which are items
-4 and 5 of the contract's definition of done. That run is recorded here when it happens.
+The statuses below record the behaviour of the correction, proven by its suite. They do not say on
+their own that `TD-05` is closed. Closing it also required the correction to be run against the
+deployed rows and both claims to be carried to a terminal status through the ordinary review
+endpoint, which are items 4 and 5 of the contract's definition of done. Both were done on the
+`v1.0.0` release and are recorded in the second table below.
 
 | AC | Test ID | Level | Target Verification Method | Status |
 | :--- | :--- | :--- | :--- | :--- |
@@ -276,13 +291,26 @@ both claims to be carried to a terminal status through the ordinary review endpo
 | `AC-117` The candidate chosen is reproducible, not order dependent | `TEST-TD05-09` | Unit | Two eligible candidates supplied in reverse order | `verified` |
 | `AC-118` A claim decided after the scan is reported, not overwritten (`BR-02`) | `TEST-TD05-10` | Unit | Conditional write driven from a row read before the claim changed | `verified` |
 
+The deployed run, which completes items 4, 5 and 6 of the definition of done. Every step below ran
+against the `v1.0.0` release on Cloud Run revision `expenseflow-00010-n8r`:
+
+| Step | Evidence | Result |
+| :--- | :--- | :--- |
+| Dry run over every claim | Job execution `expenseflow-migrate-qzn62`, 4 Dec 2026 | 15 claims examined, 2 reported repairable, nothing written. `AC-115` on live rows |
+| The two claims read before the correction | Job execution `expenseflow-migrate-xt8x2` | Each holds the same account as `requesterId` and `assignedReviewerId`, `secondReviewerId` null, status `SUBMITTED`, total 100.00 THB. The stuck condition of section 2.1 of the contract, on live rows |
+| Correction scoped to those two claims | Job execution `expenseflow-migrate-lgfxf`, run with `--operator`, `--requests` and `--candidates` | 2 examined, 2 repaired, the first stage slot moved from the requester to `Carol Manager`. `AC-111` on live rows |
+| `ApprovalHistory` read back | Job execution `expenseflow-migrate-llmtz` | Exactly one `REASSIGN` row per claim, its actor the operator supplied at run time, `SUBMITTED` on both sides, its comment naming `TD-05` and the reviewer. `AC-113` on live rows |
+| Both claims decided through the ordinary review endpoint | `EXP-2026-0006` and `EXP-2026-0010` approved by `Carol Manager`, 5 Dec 2026 | Both reached `APPROVED`. The decision `AC-110` proves impossible before the correction is possible after it. `AC-112` on live rows |
+
+`TD-05` is closed.
+
 ---
 
 ## 4. Verification Summary, Coverage & Explicit Gaps
 
 ### 4.1 Specification vs Verification Coverage
 
-In accordance with Deliverable 2 §3.4 and §5, coverage distinguishes between **Specification Coverage** (requirements mapped to formal contracts) and **Execution Coverage** (requirements proven by executed, passing automated test suites).
+In accordance with Deliverable 2 section 3.4 and section 5, coverage distinguishes between **Specification Coverage** (requirements mapped to formal contracts) and **Execution Coverage** (requirements proven by executed, passing automated test suites).
 
 | Category | Total Defined | Contract Specified | Executed & Verified | Specification Coverage | Execution Coverage |
 | :--- | :---: | :---: | :---: | :---: | :---: |
@@ -293,11 +321,10 @@ In accordance with Deliverable 2 §3.4 and §5, coverage distinguishes between *
 
 ### 4.2 Explicit Coverage Gaps & Deferred Verification
 
-The following requirements have complete specifications committed in repository contracts, but their automated verification is deferred to upcoming sprint milestones:
-
-| Requirement | Feature | Owner | Target Test Suite | Scheduled Milestone |
-| :--- | :--- | :--- | :--- | :--- |
-| `TD-05` Orphaned claim correction applied to the deployed database | `TD-05` | `siripitch-c` | `npm run db:fix-orphans` run as a Cloud Run job after the `v1.0.0` release, then both claims carried to a terminal status through the review endpoint | `v1.0.0` Release |
+No verification remains deferred. The one entry this table carried, applying the `TD-05` correction
+to the deployed database, was completed on the `v1.0.0` release: the correction ran as a Cloud Run
+job on 4 December 2026 and both affected claims were decided through the ordinary review endpoint on
+5 December 2026. Section 3 records that run, its job executions and its results.
 
 ---
 
@@ -313,7 +340,7 @@ This register records every agreed scope modification, technical architectural d
 | 24 Nov 2026 | `DEC-02 v2.0` | Invariant Fix | **Refusal of Self-Assignment at Submission:** Submission with requester as assigned reviewer is refused with HTTP 400 `SELF_ASSIGNMENT`. Resolves Lab 6 UAT finding K-2 (orphan claim lock). | Approved by Course TA, Issue #39, PR #40, #42, #44 |
 | 26 Nov 2026 | `DEF-01` | Controlled Defect | **Controlled Boundary Enforcement:** Line item amounts capped at 100,000.00 THB maximum boundary. Tested and proven via `TEST-11b`. | PR #38 |
 | 27 Nov 2026 | `DEC-08` | Scope Revision | **BR-09 Dual Control Approval Threshold Calibration:** Calibrated high-value approval threshold to strictly `> 50,000.00 THB` (initial 10,000.00 THB was a Sprint 1 placeholder example). Ordinary operating expenditures (routine domestic travel, departmental supplies) routinely reach 10,000.00 to 50,000.00 THB; requiring dual executive approval for standard expenses creates an operational bottleneck without risk justification. Setting the threshold at `> 50,000.00 THB` enforces dual control for material non-routine expenditures while claims `<= 50,000.00 THB` complete review in a single stage. Status enum confirmed as `PENDING_SECOND_APPROVAL`. | Team Consultation, `docs/sprints/sprint-2/F-06-second-approval.md` |
-| 01 Dec 2026 | `TD-05` | Defect Correction | **Orphaned Claim Reassignment:** Claims whose entitled reviewer slot is empty or holds their own requester are refused by every caller, because `BR-01` answers the owner and `BR-05` answers everyone else. Corrected by `scripts/reassign-orphaned-claims.ts`, a maintenance command that reassigns the slot for the claim's stage to an eligible reviewer and appends a `REASSIGN` row to `ApprovalHistory` so the correction is recorded rather than applied silently. No route, guard or component is modified: `DEC-02 v2.0` already closed the cause, and the two refusals remain verified by `TEST-TD05-01` and `TEST-TD05-02`. A Prisma migration was rejected as the wrong tool, since a row correction written as schema would run against every fresh database. The correction is specified and proven by `TEST-TD05-01` to `TEST-TD05-10`; applying it to the deployed rows is a separate recorded step. | Issue #62, `docs/sprints/sprint-3/TD-05-orphaned-claims.md` |
+| 01 Dec 2026 | `TD-05` | Defect Correction | **Orphaned Claim Reassignment:** Claims whose entitled reviewer slot is empty or holds their own requester are refused by every caller, because `BR-01` answers the owner and `BR-05` answers everyone else. Corrected by `scripts/reassign-orphaned-claims.ts`, a maintenance command that reassigns the slot for the claim's stage to an eligible reviewer and appends a `REASSIGN` row to `ApprovalHistory` so the correction is recorded rather than applied silently. No route, guard or component is modified: `DEC-02 v2.0` already closed the cause, and the two refusals remain verified by `TEST-TD05-01` and `TEST-TD05-02`. A Prisma migration was rejected as the wrong tool, since a row correction written as schema would run against every fresh database. The correction is specified and proven by `TEST-TD05-01` to `TEST-TD05-10`; applying it to the deployed rows was a separate step, completed on the `v1.0.0` release and recorded in section 3. | Issue #62, `docs/sprints/sprint-3/TD-05-orphaned-claims.md` |
 | 03 Dec 2026 | `DEC-09` | Scope / Security Clarification | **Organization-Wide Role Scope for Financial Export (`FR-10` vs `BR-05`):** Row-level `BR-05` isolation restricts `/api/requests` and `/api/requests/:id` to the requester, assigned reviewer, or second reviewer. By contrast, financial reconciliation export (`GET /api/reports/export`) returns all qualifying organization-wide records to any `REVIEWER` under `BR-10` role control (`APPROVED` by default). To uphold `BR-05` privacy for unsubmitted claims, `DRAFT` is strictly excluded from exportable statuses (`400 VALIDATION_ERROR`). | PR #66, `docs/sprints/sprint-3/F-09-financial-export.md` |
 
 ---
